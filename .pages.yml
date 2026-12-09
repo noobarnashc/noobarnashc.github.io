@@ -1,0 +1,53 @@
+media:
+  input: .
+  output: /
+
+content:
+  - name: site
+    label: Hemsidans innehåll
+    type: file
+    path: data/site.json
+    fields:
+      - name: hero
+        label: Startsida
+        type: object
+        fields:
+          - { name: tagline, label: Kort rubrik, type: string }
+          - { name: description, label: Beskrivning, type: text }
+      - name: social
+        label: Länkar
+        type: object
+        fields:
+          - { name: discord, label: Discord-länk, type: string }
+          - { name: tiktok, label: TikTok-länk, type: string }
+      - name: players
+        label: Spelare
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Namn, type: string }
+          - { name: role, label: Roll, type: string }
+          - { name: detail, label: Information, type: string }
+      - name: news
+        label: Nyheter
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Datum eller kategori, type: string }
+          - { name: title, label: Rubrik, type: string }
+          - { name: text, label: Text, type: text }
+      - name: results
+        label: Resultat
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Kategori, type: string }
+          - { name: title, label: Rubrik, type: string }
+          - { name: text, label: Beskrivning, type: text }
+      - name: partners
+        label: Samarbeten
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Namn, type: string }
+          - { name: url, label: Länk, type: string }
