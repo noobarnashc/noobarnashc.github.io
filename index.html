@@ -31,7 +31,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </head>
 <body>
 <header><div class="wrap nav" id="nav">
-  <a class="brand" href="#home"><img class="brand-logo" src="nbhc-logo.webp" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SWEDISH CS2 COMMUNITY</small></span></a>
+  <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SWEDISH CS2 COMMUNITY</small></span></a>
   <nav>
     <a href="#team">Team</a><a href="#news">News</a><a href="#results">Results</a><a href="#partners">Partners</a><a href="#media">Media</a>
   </nav>
@@ -44,28 +44,32 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
   <h1>Built to<br><span>compete.</span></h1>
   <p>Noobarnas HC is a Swedish CS2 team and community with a passion for competition, teamwork and constant improvement. Everyone starts somewhere. We grow together.</p>
   <div class="actions"><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Join our Discord ↗</a><a class="btn secondary" href="#team">Meet the team</a></div>
-</div></div><div class="hero-mark" aria-hidden="true"><img src="nbhc-logo.webp" alt=""></div></section>
+</div></div><div class="hero-mark" aria-hidden="true"><img src="NBHClogga.png" alt=""></div></section>
 <div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>NOOBARNAS HC</strong><span>Team & community</span></div><div class="stat"><strong>COUNTER-STRIKE 2</strong><span>Our game</span></div><div class="stat"><strong>SWEDEN</strong><span>Our home</span></div></div></div>
 <section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">The roster</div><h2 class="section-title">Meet the team.</h2></div><p class="section-copy">The people representing Noobarnas HC. Player roles and details can be updated as the roster develops.</p></div>
-<div class="roster">
-  <article class="player"><span class="number">01</span><span class="role">AWPer</span><h3>Norrlandinho</h3><small>Main roster · Contract through 2027</small></article>
-  <article class="player"><span class="number">02</span><span class="role">Rifler</span><h3>Elon</h3><small>Main roster</small></article>
-  <article class="player"><span class="number">03</span><span class="role">Rifler</span><h3>Gurk</h3><small>Main roster</small></article>
-  <article class="player"><span class="number">04</span><span class="role">Roster</span><h3>Open spot</h3><small>Interested in joining? Apply below.</small></article>
-</div></div></section>
+<div class="roster" id="roster-list"></div></div></section>
 <section class="dark-band" id="news"><div class="wrap"><div class="section-top"><div><div class="kicker">Latest updates</div><h2 class="section-title">From the HQ.</h2></div><p class="section-copy">News, announcements and community updates from NBHC. Replace these starter cards with your latest posts.</p></div>
-<div class="news-grid">
-  <article class="news feature"><div><time>NBHC · Announcement</time><h3>Welcome to the official NBHC website.</h3><p>Our home for roster updates, results, media and everything happening around the community.</p></div></article>
-  <article class="news"><div><time>Community</time><h3>Growing together.</h3><p>Join the Discord and become part of the Noobarnas HC community.</p></div></article>
-  <article class="news"><div><time>Recruitment</time><h3>Your next step starts here.</h3><p>We are always interested in meeting motivated players and creators.</p></div></article>
-</div></div></section>
+<div class="news-grid" id="news-list"></div></div></section>
 <section id="results"><div class="wrap"><div class="section-top"><div><div class="kicker">Competitive record</div><h2 class="section-title">Match results.</h2></div><p class="section-copy">Tournament placements and match results will appear here. Add verified results as you compete.</p></div>
-<div class="cards"><article class="card"><span class="card-label">Tournament</span><h3>Results coming soon</h3><p>Official placements and achievements will be published here.</p></article><article class="card"><span class="card-label">Match history</span><h3>Next matches</h3><p>Follow the Discord for match announcements and schedules.</p></article><article class="card"><span class="card-label">Our goal</span><h3>Keep improving</h3><p>Work hard, compete together and represent NBHC with pride.</p></article></div></div></section>
+<div class="cards" id="results-list"></div></div></section>
 <section class="dark-band" id="partners"><div class="wrap"><div class="section-top"><div><div class="kicker">Back the movement</div><h2 class="section-title">Our partners.</h2></div><p class="section-copy">We are open to collaborations with brands that fit our community and audience.</p></div>
-<div class="partner-row"><div class="partner">Partner slot 01</div><div class="partner">Partner slot 02</div><div class="partner">Partner slot 03</div></div></div></section>
-<section id="media"><div class="wrap"><div class="media-box"><div><div class="kicker">Clips · Highlights · Community</div><h3>See NBHC in action.</h3><p>Follow our TikTok for CS2 clips, memes, community moments and updates. Add your TikTok profile link here before launch.</p></div><a class="btn secondary" href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok profile ↗</a></div></div></section>
+<div class="partner-row" id="partners-list"></div></div></section>
+<section id="media"><div class="wrap"><div class="media-box"><div><div class="kicker">Clips · Highlights · Community</div><h3>See NBHC in action.</h3><p>Follow our TikTok for CS2 clips, memes, community moments and updates. Add your TikTok profile link here before launch.</p></div><a class="btn secondary" id="tiktok-link" href="https://www.tiktok.com/@noobarnas_hc" target="_blank" rel="noopener">TikTok profile ↗</a></div></div></section>
 <section><div class="wrap"><div class="join" id="join"><div><div class="kicker">Become part of NBHC</div><h2>Ready to join<br>the community?</h2><p>Whether you want to play, compete, create content or just meet other CS2 players, there is a place for you in Noobarnas HC.</p></div><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Join our Discord ↗</a></div></div></section>
 </main>
 <footer><div class="wrap foot"><div><strong>NOOBARNAS HC</strong><br>Swedish CS2 team & community.</div><div>© <span id="year"></span> Noobarnas HC. All rights reserved.</div><div><a href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord</a>　·　<a href="#home">Back to top ↑</a></div></div></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear();document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));</script>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');return r.json()}).then(data=>{
+ const players=data.players||[];
+ document.getElementById('roster-list').innerHTML=players.map((p,i)=>'<article class="player"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span class="role">'+esc(p.role)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.detail)+'</small></article>').join('');
+ document.getElementById('news-list').innerHTML=(data.news||[]).map((n,i)=>'<article class="news '+(i===0?'feature':'')+'"><div><time>'+esc(n.date)+'</time><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></div></article>').join('');
+ document.getElementById('results-list').innerHTML=(data.results||[]).map(n=>'<article class="card"><span class="card-label">'+esc(n.label)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></article>').join('');
+ document.getElementById('partners-list').innerHTML=(data.partners||[]).length?(data.partners||[]).map(p=>'<a class="partner" href="'+esc(p.url||'#')+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>').join(''):'<div class="partner">Partner opportunities available</div>';
+ if(data.social?.tiktok)document.getElementById('tiktok-link').href=data.social.tiktok;
+ if(data.social?.discord)document.querySelectorAll('a[href*="discord.gg"]').forEach(a=>a.href=data.social.discord);
+}).catch(err=>console.error('NBHC content loading error:',err));
+</script>
 </body></html>
