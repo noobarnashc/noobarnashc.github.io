@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Noobarnas HC — Swedish Counter-Strike 2 esports community. Compete. Improve. Repeat.">
+<meta name="description" content="Noobarnas HC – svenskt CS2-lag och community.">
 <meta name="theme-color" content="#0b0c0f">
-<title>Noobarnas HC — Official</title>
+<title>Noobarnas HC – Officiell hemsida</title>
 <style>
 :root{--bg:#020203;--panel:#080809;--panel2:#0b0b0d;--line:#21191b;--red:#8f1728;--red2:#64101d;--white:#f4f1f2;--muted:#a79a9e;--max:1180px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
@@ -31,33 +31,33 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </head>
 <body>
 <header><div class="wrap nav" id="nav">
-  <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SWEDISH CS2 COMMUNITY</small></span></a>
+  <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SVENSKT CS2-LAG & COMMUNITY</small></span></a>
   <nav>
-    <a href="#team">Team</a><a href="#news">News</a><a href="#results">Results</a><a href="#partners">Partners</a><a href="#media">Media</a>
+    <a href="#team">Laget</a><a href="#news">Nyheter</a><a href="#results">Resultat</a><a href="#partners">Samarbeten</a><a href="#media">Klipp</a>
   </nav>
-  <a class="nav-cta" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Join community ↗</a>
-  <button class="menu" aria-label="Open menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+  <a class="nav-cta" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord ↗</a>
+  <button class="menu" aria-label="Öppna meny" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="wrap"><div class="hero-inner">
-  <div class="eyebrow"><i class="dot"></i> Swedish Counter-Strike 2</div>
-  <h1>Built to<br><span>compete.</span></h1>
-  <p>Noobarnas HC is a Swedish CS2 team and community with a passion for competition, teamwork and constant improvement. Everyone starts somewhere. We grow together.</p>
-  <div class="actions"><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Join our Discord ↗</a><a class="btn secondary" href="#team">Meet the team</a></div>
+  <div class="eyebrow"><i class="dot"></i> Svenskt CS2-lag & community</div>
+  <h1>Noobarnas<br><span>HC.</span></h1>
+  <p>Noobarnas HC är ett svenskt CS2-lag och community. Här samlas spelare som gillar Counter-Strike, gemenskap och tävling.</p>
+  <div class="actions"><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a><a class="btn secondary" href="#team">Spelartruppen</a></div>
 </div></div><div class="hero-mark" aria-hidden="true"><img src="NBHClogga.png" alt=""></div></section>
-<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>NOOBARNAS HC</strong><span>Team & community</span></div><div class="stat"><strong>COUNTER-STRIKE 2</strong><span>Our game</span></div><div class="stat"><strong>SWEDEN</strong><span>Our home</span></div></div></div>
-<section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">The roster</div><h2 class="section-title">Meet the team.</h2></div><p class="section-copy">The people representing Noobarnas HC. Player roles and details can be updated as the roster develops.</p></div>
+<div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>NOOBARNAS HC</strong><span>Lag & community</span></div><div class="stat"><strong>COUNTER-STRIKE 2</strong><span>Vårt spel</span></div><div class="stat"><strong>SWEDEN</strong><span>Sverige</span></div></div></div>
+<section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">Spelartruppen</div><h2 class="section-title">Spelartruppen.</h2></div><p class="section-copy">Här hittar du spelarna i Noobarnas HC och deras roller i laget.</p></div>
 <div class="roster" id="roster-list"></div></div></section>
-<section class="dark-band" id="news"><div class="wrap"><div class="section-top"><div><div class="kicker">Latest updates</div><h2 class="section-title">From the HQ.</h2></div><p class="section-copy">News, announcements and community updates from NBHC. Replace these starter cards with your latest posts.</p></div>
+<section class="dark-band" id="news"><div class="wrap"><div class="section-top"><div><div class="kicker">Senaste nytt</div><h2 class="section-title">Från NBHC.</h2></div><p class="section-copy">Nyheter och uppdateringar från laget och communityt.</p></div>
 <div class="news-grid" id="news-list"></div></div></section>
-<section id="results"><div class="wrap"><div class="section-top"><div><div class="kicker">Competitive record</div><h2 class="section-title">Match results.</h2></div><p class="section-copy">Tournament placements and match results will appear here. Add verified results as you compete.</p></div>
+<section id="results"><div class="wrap"><div class="section-top"><div><div class="kicker">Matcher</div><h2 class="section-title">Matcher & resultat.</h2></div><p class="section-copy">Här samlar vi matchresultat och placeringar från turneringar.</p></div>
 <div class="cards" id="results-list"></div></div></section>
-<section class="dark-band" id="partners"><div class="wrap"><div class="section-top"><div><div class="kicker">Back the movement</div><h2 class="section-title">Our partners.</h2></div><p class="section-copy">We are open to collaborations with brands that fit our community and audience.</p></div>
+<section class="dark-band" id="partners"><div class="wrap"><div class="section-top"><div><div class="kicker">Samarbeten</div><h2 class="section-title">Våra samarbeten.</h2></div><p class="section-copy">Vi är öppna för samarbeten som passar NBHC och vårt community.</p></div>
 <div class="partner-row" id="partners-list"></div></div></section>
-<section id="media"><div class="wrap"><div class="media-box"><div><div class="kicker">Clips · Highlights · Community</div><h3>See NBHC in action.</h3><p>Follow our TikTok for CS2 clips, memes, community moments and updates. Add your TikTok profile link here before launch.</p></div><a class="btn secondary" id="tiktok-link" href="https://www.tiktok.com/@noobarnas_hc" target="_blank" rel="noopener">TikTok profile ↗</a></div></div></section>
-<section><div class="wrap"><div class="join" id="join"><div><div class="kicker">Become part of NBHC</div><h2>Ready to join<br>the community?</h2><p>Whether you want to play, compete, create content or just meet other CS2 players, there is a place for you in Noobarnas HC.</p></div><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Join our Discord ↗</a></div></div></section>
+<section id="media"><div class="wrap"><div class="media-box"><div><div class="kicker">Klipp · CS2 · Community</div><h3>NBHC på TikTok.</h3><p>På vår TikTok lägger vi upp CS2-klipp, memes och annat från communityt.</p></div><a class="btn secondary" id="tiktok-link" href="https://www.tiktok.com/@noobarnas_hc" target="_blank" rel="noopener">Besök vår TikTok ↗</a></div></div></section>
+<section><div class="wrap"><div class="join" id="join"><div><div class="kicker">Noobarnas HC</div><h2>Bli en del av<br>communityt.</h2><p>Vill du spela, tävla eller bara hänga med andra CS2-spelare? Välkommen till vår Discord.</p></div><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a></div></div></section>
 </main>
-<footer><div class="wrap foot"><div><strong>NOOBARNAS HC</strong><br>Swedish CS2 team & community.</div><div>© <span id="year"></span> Noobarnas HC. All rights reserved.</div><div><a href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord</a>　·　<a href="#home">Back to top ↑</a></div></div></footer>
+<footer><div class="wrap foot"><div><strong>NOOBARNAS HC</strong><br>Svenskt CS2-lag & community.</div><div>© <span id="year"></span> Noobarnas HC. Alla rättigheter förbehållna.</div><div><a href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord</a>　·　<a href="#home">Till toppen ↑</a></div></div></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
@@ -67,7 +67,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
  document.getElementById('roster-list').innerHTML=players.map((p,i)=>'<article class="player"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span class="role">'+esc(p.role)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.detail)+'</small></article>').join('');
  document.getElementById('news-list').innerHTML=(data.news||[]).map((n,i)=>'<article class="news '+(i===0?'feature':'')+'"><div><time>'+esc(n.date)+'</time><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></div></article>').join('');
  document.getElementById('results-list').innerHTML=(data.results||[]).map(n=>'<article class="card"><span class="card-label">'+esc(n.label)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></article>').join('');
- document.getElementById('partners-list').innerHTML=(data.partners||[]).length?(data.partners||[]).map(p=>'<a class="partner" href="'+esc(p.url||'#')+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>').join(''):'<div class="partner">Partner opportunities available</div>';
+ document.getElementById('partners-list').innerHTML=(data.partners||[]).length?(data.partners||[]).map(p=>'<a class="partner" href="'+esc(p.url||'#')+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>').join(''):'<div class="partner">Plats för framtida samarbeten</div>';
  if(data.social?.tiktok)document.getElementById('tiktok-link').href=data.social.tiktok;
  if(data.social?.discord)document.querySelectorAll('a[href*="discord.gg"]').forEach(a=>a.href=data.social.discord);
 }).catch(err=>console.error('NBHC content loading error:',err));
