@@ -9,7 +9,7 @@
   },
   "players": [
     {
-      "name": "Norrlandinho",
+      "name": "Norrpan",
       "role": "AWPer",
       "detail": "Main roster · Kontrakt till 2027"
     },
@@ -57,6 +57,5 @@
       "title": "Fortsätt utvecklas",
       "text": "Träna hårt, tävla tillsammans och representera NBHC."
     }
-  ],
-  "partners": []
+  ]
 }
