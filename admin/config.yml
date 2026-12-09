@@ -1,0 +1,31 @@
+
+backend:
+  name: github
+  repo: Noobarnashc/noobarnashc.github.io
+  branch: main
+
+media_folder: "images"
+public_folder: "/images"
+
+locale: "sv"
+
+collections:
+  - name: "nyheter"
+    label: "Nyheter"
+    folder: "content/nyheter"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Rubrik", name: "title", widget: "string" }
+      - { label: "Datum", name: "date", widget: "datetime" }
+      - { label: "Text", name: "body", widget: "markdown" }
+
+  - name: "spelare"
+    label: "Spelare"
+    folder: "content/spelare"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Namn", name: "name", widget: "string" }
+      - { label: "Roll", name: "role", widget: "string" }
+      - { label: "Presentation", name: "body", widget: "text" }
