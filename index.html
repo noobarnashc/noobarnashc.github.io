@@ -83,7 +83,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <div class="cards" id="results-list"></div></div></section>
 <section class="dark-band" id="partners"><div class="wrap"><div class="section-top"><div><div class="kicker">Samarbeten</div><h2 class="section-title">Våra samarbeten.</h2></div><p class="section-copy">Vi är öppna för samarbeten som passar NBHC och vårt community.</p></div>
 <div class="partner-row" id="partners-list"></div></div></section>
-<section id="stream" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">NBHC · Twitch</div><h2 class="section-title">Norrpann streamar.</h2></div><p class="section-copy">Följ Norrpann när han är live på Twitch.</p></div><div class="stream-box"><div class="stream-frame" id="twitch-player"></div><div class="stream-info"><div class="kicker">Streamer</div><h3 id="streamer-name">Norrpann</h3><p id="streamer-description">Visar Norrpanns stream när han är live. Om han är offline visas RBJ istället.</p><a class="btn" id="streamer-link" href="https://www.twitch.tv/norrpann" target="_blank" rel="noopener">Öppna Twitch ↗</a></div></div></div></section>
+<section id="stream" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">NBHC · Twitch</div><h2 class="section-title">NBHC streamers.</h2></div><p class="section-copy">Följ Norrpann när han är live på Twitch.</p></div><div class="stream-box"><div class="stream-frame" id="twitch-player"></div><div class="stream-info"><div class="kicker">Streamer</div><h3 id="streamer-name">Norrpann</h3><p id="streamer-description">Visar Norrpanns stream när han är live. Om han är offline visas RBJ istället.</p><a class="btn" id="streamer-link" href="https://www.twitch.tv/norrpann" target="_blank" rel="noopener">Öppna Twitch ↗</a></div></div></div></section>
 <section id="media"><div class="wrap"><div class="media-box"><div><div class="kicker">Klipp · CS2 · Community</div><h3>NBHC på TikTok.</h3><p>På vår TikTok lägger vi upp CS2-klipp, memes och annat från communityt.</p></div><a class="btn secondary" id="tiktok-link" href="https://www.tiktok.com/@noobarnas_hc" target="_blank" rel="noopener">Besök vår TikTok ↗</a></div></div></section>
 <section><div class="wrap"><div class="join" id="join"><div><div class="kicker">Noobarnas HC</div><h2>Bli en del av<br>communityt.</h2><p>Vill du spela, tävla eller bara hänga med andra CS2-spelare? Välkommen till vår Discord.</p></div><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a></div></div></section>
 </main>
@@ -106,22 +106,36 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 <script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <script>
 (function(){
- const options={width:'100%',height:'100%',channel:'norrpann',parent:['noobarnashc-github-io.netlify.app','noobarnashc.github.io'],muted:true};
+ const streamers=[
+   {channel:'norrpann',name:'Norrpann',url:'https://www.twitch.tv/norrpann'},
+   {channel:'volvovolvo940999',name:'RBJ',url:'https://www.twitch.tv/volvovolvo940999'}
+ ];
+ let currentIndex=0;
+ let switching=false;
+ const options={width:'100%',height:'100%',channel:streamers[currentIndex].channel,parent:['noobarnashc-github-io.netlify.app','noobarnashc.github.io'],muted:true};
  const player=new Twitch.Player('twitch-player',options);
  const name=document.getElementById('streamer-name');
  const description=document.getElementById('streamer-description');
  const link=document.getElementById('streamer-link');
+ function showCurrent(status){
+   const streamer=streamers[currentIndex];
+   name.textContent=streamer.name;
+   description.textContent=status==='live'?streamer.name+' är live på Twitch.':'Letar efter en aktiv NBHC-streamer…';
+   link.href=streamer.url;
+ }
  player.addEventListener(Twitch.Player.OFFLINE,function(){
-   player.setChannel('volvovolvo940999');
-   name.textContent='RBJ';
-   description.textContent='Norrpann är offline. Nu visas RBJ istället.';
-   link.href='https://www.twitch.tv/volvovolvo940999';
+   if(switching)return;
+   switching=true;
+   currentIndex=(currentIndex+1)%streamers.length;
+   showCurrent('searching');
+   player.setChannel(streamers[currentIndex].channel);
+   setTimeout(function(){switching=false;},1500);
  });
  player.addEventListener(Twitch.Player.ONLINE,function(){
-   name.textContent='Norrpann';
-   description.textContent='Norrpann är live på Twitch.';
-   link.href='https://www.twitch.tv/norrpann';
+   switching=false;
+   showCurrent('live');
  });
+ showCurrent('searching');
 })();
 </script>
 \n</body></html>
