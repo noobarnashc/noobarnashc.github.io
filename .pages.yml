@@ -1,6 +1,6 @@
 media:
-  input: .
-  output: /
+  input: uploads
+  output: /uploads
 
 content:
   - name: site
@@ -37,7 +37,7 @@ content:
           - { name: title, label: Rubrik, type: string }
           - { name: text, label: Text, type: text }
       - name: results
-        label: Resultat
+        label: Matcher och resultat
         type: object
         list: true
         fields:
@@ -51,3 +51,7 @@ content:
         fields:
           - { name: name, label: Namn, type: string }
           - { name: url, label: Länk, type: string }
+
+settings:
+  content:
+    merge: true
