@@ -110,32 +110,47 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
    {channel:'norrpann',name:'Norrpann',url:'https://www.twitch.tv/norrpann'},
    {channel:'volvovolvo940999',name:'RBJ',url:'https://www.twitch.tv/volvovolvo940999'}
  ];
- let currentIndex=0;
- let switching=false;
- const options={width:'100%',height:'100%',channel:streamers[currentIndex].channel,parent:['noobarnashc-github-io.netlify.app','noobarnashc.github.io'],muted:true};
- const player=new Twitch.Player('twitch-player',options);
+ const parent=['noobarnashc-github-io.netlify.app','noobarnashc.github.io'];
  const name=document.getElementById('streamer-name');
  const description=document.getElementById('streamer-description');
  const link=document.getElementById('streamer-link');
- function showCurrent(status){
-   const streamer=streamers[currentIndex];
-   name.textContent=streamer.name;
-   description.textContent=status==='live'?streamer.name+' är live på Twitch.':'Letar efter en aktiv NBHC-streamer…';
-   link.href=streamer.url;
+ let player=null;
+ let currentChannel='';
+ async function isLive(channel){
+   try{
+     const response=await fetch('https://decapi.me/twitch/uptime/'+encodeURIComponent(channel)+'?offline_msg=OFFLINE',{cache:'no-store'});
+     if(!response.ok)return false;
+     const result=(await response.text()).trim();
+     return result!=='OFFLINE' && !result.toLowerCase().includes('error');
+   }catch(error){console.warn('Kunde inte kontrollera Twitch-status:',error);return false;}
  }
- player.addEventListener(Twitch.Player.OFFLINE,function(){
-   if(switching)return;
-   switching=true;
-   currentIndex=(currentIndex+1)%streamers.length;
-   showCurrent('searching');
-   player.setChannel(streamers[currentIndex].channel);
-   setTimeout(function(){switching=false;},1500);
- });
- player.addEventListener(Twitch.Player.ONLINE,function(){
-   switching=false;
-   showCurrent('live');
- });
- showCurrent('searching');
-})();
+ function showOffline(){
+   name.textContent='Ingen är live';
+   description.textContent='Ingen av NBHC:s streamers sänder just nu.';
+   link.href='https://www.twitch.tv/';
+   link.textContent='Twitch ↗';
+   document.getElementById('twitch-player').innerHTML='';
+   player=null;
+   currentChannel='';
+ }
+ function showStreamer(streamer){
+   name.textContent=streamer.name;
+   description.textContent=streamer.name+' är live på Twitch.';
+   link.href=streamer.url;
+   link.textContent='Öppna Twitch ↗';
+   if(player && currentChannel===streamer.channel)return;
+   document.getElementById('twitch-player').innerHTML='';
+   currentChannel=streamer.channel;
+   player=new Twitch.Player('twitch-player',{width:'100%',height:'100%',channel:streamer.channel,parent:parent,muted:true});
+ }
+ async function checkStreams(){
+   const statuses=await Promise.all(streamers.map(s=>isLive(s.channel)));
+   const liveIndex=statuses.findIndex(Boolean);
+   if(liveIndex===-1){showOffline();return;}
+   showStreamer(streamers[liveIndex]);
+ }
+ checkStreams();
+ setInterval(checkStreams,60000);
+})();;
 </script>
 \n</body></html>
