@@ -1,0 +1,62 @@
+{
+  "hero": {
+    "tagline": "Swedish Counter-Strike 2",
+    "description": "Noobarnas HC är ett svenskt CS2-lag och community med fokus på tävling, laganda och utveckling. Alla börjar någonstans. Vi växer tillsammans."
+  },
+  "social": {
+    "discord": "https://discord.gg/THamuGgQfT",
+    "tiktok": "https://www.tiktok.com/@noobarnas_hc"
+  },
+  "players": [
+    {
+      "name": "Norrlandinho",
+      "role": "AWPer",
+      "detail": "Main roster · Kontrakt till 2027"
+    },
+    {
+      "name": "Elon",
+      "role": "Rifler",
+      "detail": "Main roster"
+    },
+    {
+      "name": "Gurk",
+      "role": "Rifler",
+      "detail": "Main roster"
+    }
+  ],
+  "news": [
+    {
+      "date": "NBHC · Nyhet",
+      "title": "Välkommen till NBHC:s hemsida",
+      "text": "Här hittar du nyheter, spelartrupp, resultat och allt som händer i communityt."
+    },
+    {
+      "date": "Community",
+      "title": "Vi växer tillsammans",
+      "text": "Gå med i vår Discord och bli en del av Noobarnas HC."
+    },
+    {
+      "date": "Rekrytering",
+      "title": "Din nästa utmaning börjar här",
+      "text": "Vi vill gärna träffa motiverade spelare och kreatörer."
+    }
+  ],
+  "results": [
+    {
+      "label": "Turnering",
+      "title": "Resultat kommer snart",
+      "text": "Här publicerar vi officiella placeringar och prestationer."
+    },
+    {
+      "label": "Matcher",
+      "title": "Kommande matcher",
+      "text": "Följ Discord för matchannonser och spelschema."
+    },
+    {
+      "label": "Vårt mål",
+      "title": "Fortsätt utvecklas",
+      "text": "Träna hårt, tävla tillsammans och representera NBHC."
+    }
+  ],
+  "partners": []
+}
