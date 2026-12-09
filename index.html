@@ -121,7 +121,10 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
      const response=await fetch('https://decapi.me/twitch/uptime/'+encodeURIComponent(channel)+'?offline_msg=OFFLINE',{cache:'no-store'});
      if(!response.ok)return false;
      const result=(await response.text()).trim();
-     return result!=='OFFLINE' && !result.toLowerCase().includes('error');
+     // DecAPI may return an error or offline message that is not exactly "OFFLINE".
+     // Only count a channel as live when the response looks like an actual uptime.
+     return /^less than a minute$/i.test(result) ||
+       /\d+\s*(second|seconds|minute|minutes|hour|hours|day|days)/i.test(result);
    }catch(error){console.warn('Kunde inte kontrollera Twitch-status:',error);return false;}
  }
  function showOffline(){
