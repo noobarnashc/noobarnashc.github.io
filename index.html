@@ -209,7 +209,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 #nbhc-support-head{padding:17px 18px;background:#141216;border-bottom:1px solid #292329;gap:12px}
 #nbhc-support-head:before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#8f1728;box-shadow:0 0 12px #8f172866}
 #nbhc-support-head strong{font-size:12px;letter-spacing:.12em;flex:1}
-#nbhc-support-close{width:30px;height:30px;border-radius:50%;background:#211e22;color:#c9c1c5;font-size:20px;line-height:1}
+#nbhc-support-minimize,#nbhc-support-close{width:30px;height:30px;border-radius:50%;background:#211e22;color:#c9c1c5;font-size:20px;line-height:1;border:0;cursor:pointer;display:grid;place-items:center;padding:0}\n#nbhc-support-minimize:hover,
 #nbhc-support-close:hover{background:#33252b;color:#fff}
 #nbhc-support-status{font-size:11px;color:#a99da2;padding:11px 17px;background:#101013;border-bottom:1px solid #211e22}
 #nbhc-support-messages{padding:17px;background:#0d0d10;gap:12px}
@@ -228,7 +228,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 </style>
 <div id="nbhc-support-widget">
   <section id="nbhc-support-panel" aria-label="NBHC supportchatt">
-    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-close" aria-label="Stäng">×</button></div>
+    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-minimize" type="button" aria-label="Minimera chatten" title="Minimera">−</button><button id="nbhc-support-close" aria-label="Stäng">×</button></div>
     <div id="nbhc-support-status">Skriv till NBHC Ledning. Vi svarar här när någon är tillgänglig.</div>
     <div id="nbhc-support-messages" aria-live="polite"><div class="nbhc-support-msg"><small>NBHC</small>Hej! Vad behöver du hjälp med?</div></div>
     <form id="nbhc-support-form"><textarea id="nbhc-support-input" rows="2" maxlength="1500" placeholder="Skriv ditt meddelande..." required></textarea><button id="nbhc-support-send" type="submit">Skicka</button></form>
@@ -241,6 +241,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
   const panel=document.getElementById('nbhc-support-panel');
   const toggle=document.getElementById('nbhc-support-toggle');
   const close=document.getElementById('nbhc-support-close');
+  const minimize=document.getElementById('nbhc-support-minimize');
   const form=document.getElementById('nbhc-support-form');
   const input=document.getElementById('nbhc-support-input');
   const send=document.getElementById('nbhc-support-send');
@@ -251,7 +252,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
   try{ticket=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){ticket=null}
   function show(){panel.classList.add('open');toggle.style.display='none';input.focus();if(ticket)refresh();startPolling()}
   function hide(){panel.classList.remove('open');toggle.style.display='block';stopPolling()}
-  toggle.addEventListener('click',show);close.addEventListener('click',hide);
+  toggle.addEventListener('click',show);close.addEventListener('click',hide);minimize.addEventListener('click',hide);
   function stopPolling(){if(poller){clearInterval(poller);poller=null}}
   function startPolling(){if(!poller&&ticket)poller=setInterval(refresh,3500)}
   function addMessage(author,text,mine,time){
