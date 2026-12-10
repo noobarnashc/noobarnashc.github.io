@@ -11,7 +11,28 @@
     {
       "name": "Norrpan",
       "role": "AWPer",
-      "detail": "Main roster · Kontrakt till 2027"
+      "detail": "Main roster · Kontrakt till 2027",
+      "image": "/uploads/norrpan%20spelarbild.png"
+    },
+    {
+      "name": "Ledig plats",
+      "role": "Öppen plats",
+      "detail": "Här kommer nästa NBHC-spelare"
+    },
+    {
+      "name": "Ledig plats",
+      "role": "Öppen plats",
+      "detail": "Här kommer nästa NBHC-spelare"
+    },
+    {
+      "name": "Ledig plats",
+      "role": "Öppen plats",
+      "detail": "Här kommer nästa NBHC-spelare"
+    },
+    {
+      "name": "Ledig plats",
+      "role": "Öppen plats",
+      "detail": "Här kommer nästa NBHC-spelare"
     }
   ],
   "news": [
