@@ -85,7 +85,12 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 #nbhc-application-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:580px){.nbhc-application-form{padding:18px}.nbhc-application-grid{grid-template-columns:1fr;gap:0}.nbhc-application-choices{grid-template-columns:1fr}}
 </style>
-</head>
+<style>
+.nbhc-application-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nbhc-application-discord{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #392b31;border-radius:10px;background:#171b2a;color:#c9cdf5;transition:background .2s,border-color .2s,transform .2s}
+.nbhc-application-discord:hover{background:#252b45;border-color:#5865f2;transform:translateY(-1px)}
+.nbhc-application-discord svg{width:23px;height:23px}
+</style></head>
 <body>
 <header><div class="wrap nav" id="nav">
   <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SVENSKT CS2-LAG & COMMUNITY</small></span></a>
@@ -145,12 +150,12 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
         </div>
       </div>
       <div class="nbhc-application-grid">
-        <label class="nbhc-application-field"><span class="nbhc-application-label">Ditt CS-nickname</span><input name="nickname" type="text" maxlength="40" placeholder="Ditt nickname" required></label>
+        <label class="nbhc-application-field"><span class="nbhc-application-label">Vad heter du / nickname?</span><input name="nickname" type="text" maxlength="40" placeholder="Ditt namn eller nickname" required></label>
         <label class="nbhc-application-field"><span class="nbhc-application-label">Ditt Discord-namn</span><input name="discord" type="text" maxlength="60" placeholder="Exempel: namn eller @namn" required></label>
       </div>
-      <label class="nbhc-application-field"><span class="nbhc-application-label">Berätta kort om dig själv (valfritt)</span><textarea name="about" rows="4" maxlength="700" placeholder="Skriv några rader..."></textarea></label>
+      <label class="nbhc-application-field"><span class="nbhc-application-label">Vad kan du tillföra och berätta om dig själv?</span><textarea name="about" rows="4" maxlength="700" placeholder="Berätta vad du kan bidra med till NBHC och lite om dig själv..." required></textarea></label>
       <input class="nbhc-application-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn" id="nbhc-application-submit" type="submit">Skicka ansökan</button>
+      <div class="nbhc-application-actions"><button class="btn" id="nbhc-application-submit" type="submit">Skicka ansökan</button><a class="nbhc-application-discord" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener" aria-label="Gå med i NBHC:s Discord" title="Gå med i NBHC:s Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a></div>
       <p id="nbhc-application-status" class="nbhc-application-status" role="status" aria-live="polite">Ansökan skickas direkt till NBHC-ledningen.</p>
     </form>
   </div>
