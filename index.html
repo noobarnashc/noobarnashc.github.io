@@ -332,4 +332,95 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 }
 </style>
 
+
+<style>
+/* Supportchat: stabil layout, tydligt skrivfält och fungerande stängning */
+#nbhc-support-widget{
+  position:fixed;right:22px;bottom:22px;left:auto;z-index:9999;
+  display:flex;flex-direction:column;align-items:flex-end;
+}
+#nbhc-support-panel{
+  display:none;
+  flex-direction:column;
+  width:min(370px,calc(100vw - 28px));
+  height:min(520px,calc(100vh - 105px));
+  min-height:260px;
+  margin:0 0 13px auto;
+  overflow:hidden;
+  background:#0d0d10;
+  border:1px solid #30272c;
+  border-radius:16px;
+  box-shadow:0 18px 60px #000c;
+  color:#f4f1f2;
+  color-scheme:dark;
+}
+#nbhc-support-panel.open{display:flex}
+#nbhc-support-head{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:14px 15px;background:#141216;border-bottom:1px solid #292329;
+}
+#nbhc-support-head:before{
+  content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;
+  background:#8f1728;box-shadow:0 0 12px #8f172866;
+}
+#nbhc-support-head strong{flex:1;font-size:12px;letter-spacing:.1em}
+#nbhc-support-minimize,#nbhc-support-close{
+  flex:0 0 32px;width:32px;height:32px;padding:0;
+  display:grid;place-items:center;border:0;border-radius:50%;
+  background:#211e22;color:#eee;font-size:20px;line-height:1;cursor:pointer;
+}
+#nbhc-support-minimize:hover,#nbhc-support-close:hover{background:#49303a;color:#fff}
+#nbhc-support-status{
+  flex:0 0 auto;padding:10px 15px;background:#101013;
+  border-bottom:1px solid #211e22;color:#b9adb2;font-size:11px;
+}
+#nbhc-support-messages{
+  display:flex;flex:1 1 auto;flex-direction:column;gap:12px;
+  min-height:0;overflow-y:auto;padding:16px;
+  background:#0d0d10;overscroll-behavior:contain;
+}
+.nbhc-support-msg{
+  display:flex;flex-direction:column;gap:4px;max-width:85%;
+  padding:10px 12px;border-radius:12px 12px 12px 3px;
+  background:#1a171b;border:1px solid #30272c;
+  color:#f4f1f2;font-size:13px;line-height:1.45;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.nbhc-support-msg.mine{
+  align-self:flex-end;border-radius:12px 12px 3px 12px;
+  background:#4a1724;border-color:#642333;
+}
+.nbhc-support-msg small{color:#c6b5bc;font-size:10px;font-weight:700}
+#nbhc-support-form{
+  flex:0 0 auto;display:flex;align-items:flex-end;gap:8px;
+  padding:12px;background:#111014;border-top:1px solid #292329;
+}
+#nbhc-support-input{
+  display:block;flex:1 1 0;width:0;min-width:0;min-height:44px;max-height:110px;
+  resize:vertical;border-radius:10px;background:#1a181c;
+  border:1px solid #494049;padding:11px 12px;
+  color:#fff;font:inherit;font-size:13px;line-height:1.4;
+  outline:none;opacity:1;
+}
+#nbhc-support-input::placeholder{color:#aaa0a5;opacity:1}
+#nbhc-support-input:focus{border-color:#9b5365;box-shadow:0 0 0 2px #8f172833}
+#nbhc-support-send{
+  flex:0 0 auto;min-height:44px;border:0;border-radius:10px;
+  background:#8f1728;color:#fff;padding:0 15px;
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+#nbhc-support-send:disabled{opacity:.55;cursor:wait}
+#nbhc-support-toggle{
+  display:flex;align-items:center;gap:9px;align-self:flex-end;
+  background:#171316;border:1px solid #403038;color:#d8cdd0;
+  border-radius:999px;padding:12px 16px;font-size:12px;font-weight:700;
+  box-shadow:0 8px 28px #0009;cursor:pointer;
+}
+#nbhc-support-toggle:hover{background:#24171c;border-color:#65404b;color:#fff}
+@media(max-width:580px){
+  #nbhc-support-widget{right:14px;bottom:14px}
+  #nbhc-support-panel{width:min(370px,calc(100vw - 28px));height:min(500px,calc(100dvh - 90px))}
+}
+</style>
+
 </body></html>
