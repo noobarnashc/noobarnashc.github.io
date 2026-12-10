@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#080809">
+<title>NBHC Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#080809;--panel:#111012;--panel2:#171316;--line:#302329;--red:#8f1728;--red2:#b13a50;--text:#f4f1f2;--muted:#a99da2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}
+button{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.sidebar{background:#0d0c0e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{display:block;font-size:13px;letter-spacing:.13em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}
+.nav-label{padding:0 11px;color:#806e74;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+nav{display:grid;gap:5px}.nav-btn{width:100%;border:1px solid transparent;background:transparent;color:#c5b9bd;text-align:left;padding:11px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:11px;font-size:13px}
+.nav-btn:hover{background:#171316;color:white}.nav-btn.active{background:#32121b;border-color:#602331;color:white}.nav-icon{width:18px;text-align:center;color:#c66b7d;font-size:15px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:17px 10px 0;color:var(--muted);font-size:11px}
+main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:36px}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#c66b7d;font-weight:900}.topbar h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.045em;margin:5px 0 0}.user-pill{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);padding:9px 13px;border-radius:999px;color:#e5dce0;font-size:12px}.user-dot{width:7px;height:7px;border-radius:50%;background:#a52a40;box-shadow:0 0 10px #a52a4080}
+.view{display:none}.view.active{display:block}.intro{color:var(--muted);max-width:680px;margin:0 0 25px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.tile{background:linear-gradient(145deg,#171316,#0e0d0f);border:1px solid var(--line);border-radius:12px;padding:21px;min-height:150px}.tile-top{display:flex;justify-content:space-between;align-items:center;color:#c66b7d;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.tile h2{font-size:18px;margin:17px 0 5px}.tile p{color:var(--muted);font-size:12px;margin:0}.tile .symbol{font-size:18px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}.section-head h2{font-size:22px;margin:0;letter-spacing:-.03em}.section-head p{color:var(--muted);margin:5px 0 0;font-size:12px}
+.notice{border:1px solid #55303a;background:#1b1115;border-radius:10px;padding:17px 18px;color:#d9cbd0;margin:20px 0}.notice strong{color:#f0dfe4}.notice p{margin:5px 0 0;color:#b9aab0;font-size:12px}
+.empty{border:1px dashed #49343b;border-radius:12px;padding:34px 22px;text-align:center;color:var(--muted);background:#100e10}.empty .symbol{font-size:24px;color:#c66b7d}.empty h3{color:#eee;margin:10px 0 5px;font-size:16px}.empty p{max-width:490px;margin:0 auto;font-size:12px}
+.chip{display:inline-flex;padding:5px 9px;border:1px solid #55303a;border-radius:99px;color:#d58b99;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.backlink{color:#c66b7d;text-decoration:none;font-size:12px}.backlink:hover{color:white}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{padding:14px;gap:15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px}.sidebar nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav-label,.sidebar-foot{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px}.nav-icon{display:none}main{padding-top:23px}.topbar{margin-bottom:25px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><img src="/NBHClogga.png" alt="NBHC"><div><strong>NBHC ADMIN</strong><small>LEDNINGSPANEL</small></div></div>
+  <div>
+    <div class="nav-label">Administration</div>
+    <nav aria-label="Adminmeny">
+      <button class="nav-btn active" data-view="overview"><span class="nav-icon">⌂</span>Översikt</button>
+      <button class="nav-btn" data-view="support"><span class="nav-icon">✉</span>Supporthjälpen</button>
+      <button class="nav-btn" data-view="applications"><span class="nav-icon">▤</span>Ansökningar</button>
+      <button class="nav-btn" data-view="roster"><span class="nav-icon">♙</span>Spelartrupp & ledning</button>
+      <button class="nav-btn" data-view="news"><span class="nav-icon">▧</span>Nyheter</button>
+      <button class="nav-btn" data-view="media"><span class="nav-icon">▶</span>Streamers & samarbeten</button>
+      <button class="nav-btn" data-view="settings"><span class="nav-icon">⚙</span>Webbplatsinställningar</button>
+    </nav>
+  </div>
+  <div class="sidebar-foot">Noobarnas HC · Intern administration</div>
+</aside>
+<main>
+  <header class="topbar">
+    <div><div class="eyebrow">Noobarnas HC / Ledning</div><h1 id="page-title">Översikt</h1></div>
+    <div class="user-pill"><span class="user-dot"></span>Ledningspanel</div>
+  </header>
+
+  <section class="view active" id="view-overview">
+    <p class="intro">Välkommen till NBHC:s kontrollpanel. Här samlar vi verktygen för att sköta hemsidan, ansökningar och kontakten med communityt.</p>
+    <div class="grid">
+      <article class="tile"><div class="tile-top"><span>01 / Kommunikation</span><span class="symbol">✉</span></div><h2>Supporthjälpen</h2><p>Samla inkomna supportärenden och svara besökare från en och samma plats.</p></article>
+      <article class="tile"><div class="tile-top"><span>02 / Rekrytering</span><span class="symbol">▤</span></div><h2>Ansökningar</h2><p>Gå igenom ansökningar till laget, moderatorer och ambassadörer.</p></article>
+      <article class="tile"><div class="tile-top"><span>03 / Community</span><span class="symbol">♙</span></div><h2>Spelartrupp & ledning</h2><p>Uppdatera namn, roller, kontrakt och presentationer.</p></article>
+      <article class="tile"><div class="tile-top"><span>04 / Publicering</span><span class="symbol">▧</span></div><h2>Nyheter</h2><p>Publicera och redigera nyheter på NBHC:s hemsida.</p></article>
+      <article class="tile"><div class="tile-top"><span>05 / Media</span><span class="symbol">▶</span></div><h2>Streamers & samarbeten</h2><p>Hantera Twitch-profiler, länkar och samarbeten.</p></article>
+      <article class="tile"><div class="tile-top"><span>06 / Webbplats</span><span class="symbol">⚙</span></div><h2>Inställningar</h2><p>Ändra webbplatsens grundläggande information och länkar.</p></article>
+    </div>
+    <div class="notice"><strong>Första versionen är under uppbyggnad.</strong><p>Det här är gränssnittet till adminpanelen. Nästa steg är att koppla varje del till säker backend och befintlig supporttjänst innan den används för riktiga ärenden eller ändringar.</p></div>
+  </section>
+
+  <section class="view" id="view-support">
+    <div class="section-head"><div><h2>Supporthjälpen</h2><p>Besökarnas konversationer via “Chatta med Ledning”.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="notice"><strong>Supporten använder redan NBHC:s befintliga tjänst.</strong><p>Vi ska koppla den här vyn till samma ärenden så att ledningen kan läsa, svara och avsluta konversationer härifrån. Inga meddelanden hämtas eller ändras ännu.</p></div>
+    <div class="empty"><div class="symbol">✉</div><h3>Supportinkorgen förbereds</h3><p>När den säkra adminanslutningen är klar visas inkomna ärenden här, med konversationshistorik och möjlighet att svara som NBHC Ledning.</p></div>
+  </section>
+
+  <section class="view" id="view-applications">
+    <div class="section-head"><div><h2>Ansökningar</h2><p>Main-laget, B-laget, NBHC Mod och ambassadör.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="empty"><div class="symbol">▤</div><h3>Ansökningsinkorgen förbereds</h3><p>Ansökningarna skickas i nuläget via den befintliga supporttjänsten. Vi kopplar in hämtning och svar här efter att admin-API:t är säkrat.</p></div>
+  </section>
+
+  <section class="view" id="view-roster">
+    <div class="section-head"><div><h2>Spelartrupp & ledning</h2><p>Redigera presentationerna som visas på hemsidan.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="empty"><div class="symbol">♙</div><h3>Truppredigering förbereds</h3><p>Här ska ledningen kunna uppdatera spelare, roller, kontrakt och ledningsmedlemmar utan att redigera JSON-filer manuellt.</p></div>
+  </section>
+
+  <section class="view" id="view-news">
+    <div class="section-head"><div><h2>Nyheter</h2><p>Publicera och ändra nyheter på hemsidan.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="empty"><div class="symbol">▧</div><h3>Nyhetsredigering förbereds</h3><p>Här ska ni kunna skapa, redigera och ta bort nyheter samt styra publicering direkt från adminpanelen.</p></div>
+  </section>
+
+  <section class="view" id="view-media">
+    <div class="section-head"><div><h2>Streamers & samarbeten</h2><p>Hantera profiler och externa länkar.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="empty"><div class="symbol">▶</div><h3>Mediahantering förbereds</h3><p>Här ska ni kunna ändra Twitch-kanaler, streamer-namn och samarbetspartners.</p></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="section-head"><div><h2>Webbplatsinställningar</h2><p>Grundläggande information och länkar.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="empty"><div class="symbol">⚙</div><h3>Inställningar förbereds</h3><p>Här ska ni kunna ändra hemsidans beskrivning, Discord-inbjudan och sociala länkar.</p></div>
+  </section>
+</main>
+</div>
+<script>
+(function(){
+ const buttons=[...document.querySelectorAll('.nav-btn')];
+ const views=[...document.querySelectorAll('.view')];
+ const title=document.getElementById('page-title');
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+   const id=button.dataset.view;
+   buttons.forEach(item=>item.classList.toggle('active',item===button));
+   views.forEach(view=>view.classList.toggle('active',view.id==='view-'+id));
+   title.textContent=button.textContent.trim();
+ }));
+})();
+</script>
+</body>
+</html>
