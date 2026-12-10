@@ -71,7 +71,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <header><div class="wrap nav" id="nav">
   <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SVENSKT CS2-LAG & COMMUNITY</small></span></a>
   <nav>
-    <a href="#team">Laget</a><a href="#news">Nyheter</a><a href="#results">Resultat</a><a href="#partners">Samarbeten</a><a href="#media">TikTok</a><a href="#stream">Stream</a>
+    <a href="#team">Laget</a><a href="#news">Nyheter</a><a href="#results">Resultat</a><a href="#partners">Samarbeten</a><a href="#media">TikTok</a><a href="#stream">Stream</a><a class="mobile-discord" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a>
   </nav>
   <a class="nav-cta" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a>
   <button class="menu" aria-label="Öppna meny" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
@@ -439,3 +439,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 </style>
 
 </body></html>
+<style>
+.mobile-discord{display:none!important}
+@media(max-width:850px){.nav.open nav .mobile-discord{display:block!important;color:#fff;background:#8f1728;padding:11px 14px;border-radius:8px;font-weight:800;text-decoration:none;margin-top:8px}}
+</style>
