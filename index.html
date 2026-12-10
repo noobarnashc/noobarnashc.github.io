@@ -286,13 +286,25 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 </script>
 
 <style>
-/* Återställ den tydligare NBHC-röda färgen på Discord- och supportknapparna */
-.nav-cta,
+/* Diskret svart Discord-knapp i sidhuvudet; supportknappen behåller NBHC-rött */
+.nav-cta{
+  background:#111214;
+  border:1px solid #292b30;
+  color:#c9cbd1;
+  padding:10px 15px;
+  font-size:11px;
+  letter-spacing:.06em;
+}
+.nav-cta .discord-icon{color:#aeb2bb}
+.nav-cta:hover{
+  background:#1a1c20;
+  border-color:#3a3d44;
+  color:#fff;
+}
 #nbhc-support-toggle{
   background:#8f1728;
   border:1px solid #a83a4b;
 }
-.nav-cta:hover,
 #nbhc-support-toggle:hover{
   background:#64101d;
   border-color:#a83a4b;
