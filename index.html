@@ -228,7 +228,7 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 </style>
 <div id="nbhc-support-widget">
   <section id="nbhc-support-panel" aria-label="NBHC supportchatt">
-    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-minimize" type="button" aria-label="Minimera chatten" title="Minimera">−</button><button id="nbhc-support-close" aria-label="Stäng">×</button></div>
+    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-minimize" type="button" aria-label="Minimera chatten" title="Minimera">−</button><button id="nbhc-support-close" type="button" aria-label="Stäng">×</button></div>
     <div id="nbhc-support-status">Skriv till NBHC Ledning. Vi svarar här när någon är tillgänglig.</div>
     <div id="nbhc-support-messages" aria-live="polite"><div class="nbhc-support-msg"><small>NBHC</small>Hej! Vad behöver du hjälp med?</div></div>
     <form id="nbhc-support-form"><textarea id="nbhc-support-input" rows="2" maxlength="1500" placeholder="Skriv ditt meddelande..." required></textarea><button id="nbhc-support-send" type="submit">Skicka</button></form>
@@ -250,9 +250,24 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
   const storageKey='nbhc-support-ticket-v1';
   let ticket=null, poller=null, seen=0;
   try{ticket=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){ticket=null}
-  function show(){panel.classList.add('open');toggle.style.display='none';input.focus();if(ticket)refresh();startPolling()}
-  function hide(){panel.classList.remove('open');toggle.style.display='block';stopPolling()}
-  toggle.addEventListener('click',show);close.addEventListener('click',hide);minimize.addEventListener('click',hide);
+  function show(){
+    panel.classList.add('open');
+    panel.style.display='flex';
+    toggle.style.display='none';
+    if(input) input.focus();
+    if(ticket) refresh();
+    startPolling();
+  }
+  function hide(){
+    panel.classList.remove('open');
+    panel.style.display='none';
+    toggle.style.display='flex';
+    stopPolling();
+  }
+  toggle.addEventListener('click',show);
+  close.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();hide();});
+  minimize.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();hide();});
+  document.addEventListener('keydown',function(event){if(event.key==='Escape' && panel.classList.contains('open')) hide();});
   function stopPolling(){if(poller){clearInterval(poller);poller=null}}
   function startPolling(){if(!poller&&ticket)poller=setInterval(refresh,3500)}
   function addMessage(author,text,mine,time){
