@@ -32,7 +32,7 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
 .chat-messages{padding:17px;display:flex;flex-direction:column;gap:12px;min-height:300px;max-height:460px;overflow:auto}
 .message{background:#1a1618;border:1px solid #35272c;border-radius:9px;padding:11px 13px;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}.message.visitor{align-self:flex-end;background:#29131a;border-color:#63303d}.message .meta{display:flex;gap:9px;color:#c77a89;font-size:10px;margin-bottom:5px}.message .body{font-size:12px;color:#eee}
 .reply-box{border-top:1px solid var(--line);padding:13px;display:flex;gap:9px;align-items:end}.reply-box textarea{resize:vertical;min-height:44px;max-height:140px;flex:1;background:#0b0a0b;color:white;border:1px solid #49343b;border-radius:8px;padding:11px;outline:none}.reply-box textarea:focus{border-color:#9c4052}
-.status-line{color:var(--muted);font-size:11px;padding:0 15px 12px;min-height:24px}.small-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px}
+.status-line{color:var(--muted);font-size:11px;padding:0 15px 12px;min-height:24px}.small-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px}.ticket-tabs{display:flex;gap:6px;padding:10px}.ticket-tab{flex:1;border:1px solid #49343b;background:#141113;color:#cdbfc4;padding:7px;border-radius:7px;font-size:11px;cursor:pointer}.ticket-tab.active{background:#35141d;border-color:#8f4051;color:#fff}.ticket-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 13px;border-top:1px solid var(--line)}.ticket-actions .action-btn{font-size:11px;padding:8px 10px}.action-btn.secondary{background:#21191c;border-color:#49343b}.action-btn.danger{background:#42151d;border-color:#8d2b3d}.ticket-state{font-size:10px;color:#d58b99;margin-left:7px}
 .backlink{color:#c66b7d;text-decoration:none;font-size:12px}.backlink:hover{color:white}
 @media(max-width:900px){.support-layout{grid-template-columns:1fr}.ticket-list{max-height:230px}.chat-messages{max-height:420px}}
 @media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{padding:14px;gap:15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px}.sidebar nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav-label,.sidebar-foot{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px}.nav-icon{display:none}main{padding-top:23px}.topbar{margin-bottom:25px}.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
@@ -82,12 +82,14 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
     </div>
     <div class="support-layout">
       <div class="ticket-panel">
-        <div class="panel-heading"><strong>INKORG</strong><small id="ticket-count">Hämtar…</small></div>
+        <div class="panel-heading"><strong>SUPPORTÄRENDEN</strong><small id="ticket-count">Hämtar…</small></div>
+        <div class="ticket-tabs"><button type="button" class="ticket-tab active" data-filter="active">Aktiva</button><button type="button" class="ticket-tab" data-filter="archived">Arkiverade</button></div>
         <div class="ticket-list" id="ticket-list"><div class="small-empty">Hämtar supportärenden…</div></div>
       </div>
       <div class="chat-panel">
         <div class="panel-heading"><strong id="chat-title">Välj ett ärende</strong><small id="chat-date"></small></div>
         <div class="chat-messages" id="chat-messages"><div class="small-empty">Välj ett ärende i inkorgen för att läsa konversationen.</div></div>
+        <div class="ticket-actions"><button class="action-btn secondary" id="toggle-archive" type="button" disabled>Stäng ärende</button><button class="action-btn danger" id="delete-ticket" type="button" disabled>Radera ärende</button></div>
         <div class="status-line" id="support-status" aria-live="polite"></div>
         <form class="reply-box" id="reply-form">
           <textarea id="reply-message" maxlength="1500" placeholder="Skriv ett svar till besökaren…" disabled required></textarea>
@@ -125,135 +127,24 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
 </div>
 <script>
 (function(){
- const buttons=[...document.querySelectorAll('.nav-btn')];
- const views=[...document.querySelectorAll('.view')];
- const title=document.getElementById('page-title');
- buttons.forEach(button=>button.addEventListener('click',()=>{
-   const id=button.dataset.view;
-   buttons.forEach(item=>item.classList.toggle('active',item===button));
-   views.forEach(view=>view.classList.toggle('active',view.id==='view-'+id));
-   title.textContent=button.textContent.trim();
-   if(id==='support') loadTickets();
- }));
-
- const ticketList=document.getElementById('ticket-list');
- const ticketCount=document.getElementById('ticket-count');
- const chatTitle=document.getElementById('chat-title');
- const chatDate=document.getElementById('chat-date');
- const chatMessages=document.getElementById('chat-messages');
- const statusLine=document.getElementById('support-status');
- const replyForm=document.getElementById('reply-form');
- const replyMessage=document.getElementById('reply-message');
- const sendButton=document.getElementById('send-reply');
- const refreshButton=document.getElementById('refresh-tickets');
- let tickets=[];
- let selectedId=null;
- let supportLoaded=false;
-
- function escapeHtml(value){
-   return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
- }
- function formatDate(value){
-   if(!value)return '';
-   const date=new Date(typeof value==='number'?value:Number(value)||value);
-   return Number.isNaN(date.getTime())?'':date.toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'});
- }
- function getTicketId(ticket){return String(ticket.id||ticket.ticketId||'');}
- function renderTickets(){
-   ticketCount.textContent=tickets.length+' ärenden';
-   if(!tickets.length){
-     ticketList.innerHTML='<div class="small-empty">Inga supportärenden hittades.</div>';
-     return;
-   }
-   ticketList.innerHTML=tickets.map(ticket=>{
-     const id=getTicketId(ticket);
-     const messages=Array.isArray(ticket.messages)?ticket.messages:[];
-     const last=messages[messages.length-1];
-     const preview=last?.message||'Inget meddelande';
-     return '<button type="button" class="ticket-item '+(id===selectedId?'selected':'')+'" data-ticket-id="'+escapeHtml(id)+'"><strong>'+escapeHtml(ticket.name||('Ärende '+id))+'</strong><small>'+escapeHtml(formatDate(last?.time||ticket.createdAt))+' · '+escapeHtml(preview.slice(0,75))+'</small></button>';
-   }).join('');
-   ticketList.querySelectorAll('[data-ticket-id]').forEach(button=>{
-     button.addEventListener('click',()=>selectTicket(button.dataset.ticketId));
-   });
- }
- function renderMessages(ticket){
-   const messages=Array.isArray(ticket.messages)?ticket.messages:[];
-   chatMessages.innerHTML=messages.length?messages.map(message=>{
-     const author=message.author||'Meddelande';
-     const isVisitor=/besökare|du/i.test(author);
-     return '<div class="message '+(isVisitor?'visitor':'')+'"><div class="meta"><strong>'+escapeHtml(author)+'</strong><span>'+escapeHtml(formatDate(message.time))+'</span></div><div class="body">'+escapeHtml(message.message||'')+'</div></div>';
-   }).join(''):'<div class="small-empty">Det finns inga meddelanden i ärendet.</div>';
-   chatMessages.scrollTop=chatMessages.scrollHeight;
- }
- function selectTicket(id){
-   const ticket=tickets.find(item=>getTicketId(item)===id);
-   if(!ticket)return;
-   selectedId=id;
-   chatTitle.textContent=ticket.name||('Ärende '+id);
-   chatDate.textContent=ticket.archived?'Arkiverat':'';
-   replyMessage.disabled=false;
-   sendButton.disabled=false;
-   statusLine.textContent='';
-   renderMessages(ticket);
-   renderTickets();
- }
- async function loadTickets(){
-   supportLoaded=true;
-   refreshButton.disabled=true;
-   ticketList.innerHTML='<div class="small-empty">Hämtar supportärenden…</div>';
-   statusLine.textContent='Ansluter till supportservern…';
-   try{
-     const response=await fetch('/api/admin/support',{method:'GET',credentials:'same-origin',headers:{'Accept':'application/json','Cache-Control':'no-cache'}});
-     const data=await response.json().catch(()=>({}));
-     if(!response.ok)throw new Error(data.error||('Serverfel ('+response.status+')'));
-     tickets=Array.isArray(data.tickets)?data.tickets:[];
-     renderTickets();
-     if(selectedId&&tickets.some(item=>getTicketId(item)===selectedId)){
-       selectTicket(selectedId);
-     }else if(tickets.length){
-       selectTicket(getTicketId(tickets[0]));
-     }else{
-       selectedId=null;
-       chatTitle.textContent='Välj ett ärende';
-       chatDate.textContent='';
-       chatMessages.innerHTML='<div class="small-empty">Välj ett ärende i inkorgen för att läsa konversationen.</div>';
-       replyMessage.disabled=true;
-       sendButton.disabled=true;
-     }
-     statusLine.textContent='Inkorgen är uppdaterad.';
-   }catch(error){
-     ticketList.innerHTML='<div class="small-empty">Kunde inte hämta ärendena.</div>';
-     statusLine.textContent=error.message||'Något gick fel vid hämtningen.';
-   }finally{
-     refreshButton.disabled=false;
-   }
- }
- refreshButton.addEventListener('click',loadTickets);
- replyForm.addEventListener('submit',async event=>{
-   event.preventDefault();
-   const message=replyMessage.value.trim();
-   if(!selectedId||!message)return;
-   sendButton.disabled=true;
-   statusLine.textContent='Skickar svar…';
-   try{
-     const response=await fetch('/api/admin/support/'+encodeURIComponent(selectedId)+'/reply',{
-       method:'POST',
-       credentials:'same-origin',
-       headers:{'Content-Type':'application/json','Accept':'application/json'},
-       body:JSON.stringify({message})
-     });
-     const data=await response.json().catch(()=>({}));
-     if(!response.ok)throw new Error(data.error||('Serverfel ('+response.status+')'));
-     replyMessage.value='';
-     statusLine.textContent='Svaret skickades. Uppdaterar konversationen…';
-     await loadTickets();
-     if(selectedId)selectTicket(selectedId);
-   }catch(error){
-     statusLine.textContent=error.message||'Kunde inte skicka svaret.';
-   }finally{
-     sendButton.disabled=!selectedId;
-   }
- });
+ const buttons=[...document.querySelectorAll('.nav-btn')],views=[...document.querySelectorAll('.view')],title=document.getElementById('page-title');
+ buttons.forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.view;buttons.forEach(item=>item.classList.toggle('active',item===button));views.forEach(view=>view.classList.toggle('active',view.id==='view-'+id));title.textContent=button.textContent.trim();if(id==='support')loadTickets();}));
+ const ticketList=document.getElementById('ticket-list'),ticketCount=document.getElementById('ticket-count'),chatTitle=document.getElementById('chat-title'),chatDate=document.getElementById('chat-date'),chatMessages=document.getElementById('chat-messages'),statusLine=document.getElementById('support-status'),replyForm=document.getElementById('reply-form'),replyMessage=document.getElementById('reply-message'),sendButton=document.getElementById('send-reply'),refreshButton=document.getElementById('refresh-tickets'),archiveButton=document.getElementById('toggle-archive'),deleteButton=document.getElementById('delete-ticket');
+ let tickets=[],selectedId=null,filter='active',busy=false;
+ function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+ function date(v){if(!v)return '';const d=new Date(typeof v==='number'?v:Number(v)||v);return Number.isNaN(d.getTime())?'':d.toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'});}
+ function idOf(t){return String(t.id||t.ticketId||'');}
+ function selected(){return tickets.find(t=>idOf(t)===selectedId)||null;}
+ function setBusy(v){busy=v;refreshButton.disabled=v;archiveButton.disabled=v||!selected();deleteButton.disabled=v||!selected();sendButton.disabled=v||!selected()||!!selected()?.archived;replyMessage.disabled=v||!selected()||!!selected()?.archived;}
+ function renderTickets(){const shown=tickets.filter(t=>filter==='archived'?!!t.archived:!t.archived);ticketCount.textContent=shown.length+' '+(filter==='archived'?'arkiverade':'aktiva');document.querySelectorAll('.ticket-tab').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));if(!shown.length){ticketList.innerHTML='<div class="small-empty">'+(filter==='archived'?'Inga arkiverade ärenden.':'Inga aktiva supportärenden.')+'</div>';return;}ticketList.innerHTML=shown.map(t=>{const id=idOf(t),m=Array.isArray(t.messages)?t.messages:[],last=m[m.length-1];return '<button type="button" class="ticket-item '+(id===selectedId?'selected':'')+'" data-ticket-id="'+esc(id)+'"><strong>'+esc(t.name||('Ärende '+id))+(t.archived?'<span class="ticket-state">ARKIVERAT</span>':'')+'</strong><small>'+esc(date(last?.time||t.createdAt))+' · '+esc((last?.message||'Inget meddelande').slice(0,75))+'</small></button>';}).join('');ticketList.querySelectorAll('[data-ticket-id]').forEach(b=>b.addEventListener('click',()=>selectTicket(b.dataset.ticketId)));}
+ function renderMessages(t){const m=Array.isArray(t.messages)?t.messages:[];chatMessages.innerHTML=m.length?m.map(x=>'<div class="message '+(/besökare|du/i.test(x.author||'')?'visitor':'')+'"><div class="meta"><strong>'+esc(x.author||'Meddelande')+'</strong><span>'+esc(date(x.time))+'</span></div><div class="body">'+esc(x.message||'')+'</div></div>').join(''):'<div class="small-empty">Det finns inga meddelanden i ärendet.</div>';chatMessages.scrollTop=chatMessages.scrollHeight;}
+ function selectTicket(id){const t=tickets.find(x=>idOf(x)===id);if(!t)return;selectedId=id;chatTitle.textContent=t.name||('Ärende '+id);chatDate.textContent=t.archived?'Arkiverat':'Aktivt';renderMessages(t);archiveButton.textContent=t.archived?'Öppna igen':'Stäng ärende';setBusy(false);renderTickets();}
+ async function api(path,options={}){const res=await fetch(path,{credentials:'same-origin',headers:{'Accept':'application/json',...(options.body?{'Content-Type':'application/json'}:{})},...options});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||('Serverfel ('+res.status+')'));return data;}
+ async function loadTickets(){setBusy(true);ticketList.innerHTML='<div class="small-empty">Hämtar supportärenden…</div>';statusLine.textContent='Ansluter till supportservern…';try{const data=await api('/api/admin/support',{cache:'no-store'});tickets=Array.isArray(data.tickets)?data.tickets:[];if(selectedId&&!tickets.some(t=>idOf(t)===selectedId))selectedId=null;const visible=tickets.filter(t=>filter==='archived'?t.archived:!t.archived);if(!selectedId&&visible.length)selectedId=idOf(visible[0]);renderTickets();if(selected())selectTicket(selectedId);else{chatTitle.textContent='Välj ett ärende';chatDate.textContent='';chatMessages.innerHTML='<div class="small-empty">Välj ett ärende i listan.</div>';archiveButton.textContent='Stäng ärende';setBusy(false);}statusLine.textContent='Inkorgen är uppdaterad.';}catch(e){ticketList.innerHTML='<div class="small-empty">Kunde inte hämta ärendena.</div>';statusLine.textContent=e.message;}finally{setBusy(false);}}
+ async function changeTicket(action){const t=selected();if(!t||busy)return;if(action==='delete'&&!confirm('Radera '+(t.name||'det här ärendet')+' permanent? Detta går inte att ångra.'))return;if(action==='archive'&&!confirm('Stäng och arkivera det här ärendet?'))return;if(action==='unarchive'&&!confirm('Öppna ärendet igen?'))return;setBusy(true);statusLine.textContent=action==='delete'?'Raderar ärendet…':'Uppdaterar ärendet…';try{const path='/api/admin/support/'+encodeURIComponent(selectedId)+(action==='delete'?'':'/'+action);await api(path,{method:action==='delete'?'DELETE':'POST'});selectedId=null;await loadTickets();statusLine.textContent=action==='delete'?'Ärendet har raderats permanent.':action==='archive'?'Ärendet har stängts och arkiverats.':'Ärendet har öppnats igen.';}catch(e){statusLine.textContent=e.message;}finally{setBusy(false);}}
+ document.querySelectorAll('.ticket-tab').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;selectedId=null;loadTickets();}));
+ refreshButton.addEventListener('click',loadTickets);archiveButton.addEventListener('click',()=>changeTicket(selected()?.archived?'unarchive':'archive'));deleteButton.addEventListener('click',()=>changeTicket('delete'));
+ replyForm.addEventListener('submit',async e=>{e.preventDefault();const message=replyMessage.value.trim();if(!selectedId||!message||busy)return;setBusy(true);statusLine.textContent='Skickar svar…';try{await api('/api/admin/support/'+encodeURIComponent(selectedId)+'/reply',{method:'POST',body:JSON.stringify({message})});replyMessage.value='';await loadTickets();statusLine.textContent='Svaret skickades.';}catch(err){statusLine.textContent=err.message;}finally{setBusy(false);}});
 })();
 </script>
 </body>
