@@ -133,7 +133,7 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
    buttons.forEach(item=>item.classList.toggle('active',item===button));
    views.forEach(view=>view.classList.toggle('active',view.id==='view-'+id));
    title.textContent=button.textContent.trim();
-   if(id==='support'&&!supportLoaded) loadTickets();
+   if(id==='support') loadTickets();
  }));
 
  const ticketList=document.getElementById('ticket-list');
@@ -210,6 +210,8 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
      renderTickets();
      if(selectedId&&tickets.some(item=>getTicketId(item)===selectedId)){
        selectTicket(selectedId);
+     }else if(tickets.length){
+       selectTicket(getTicketId(tickets[0]));
      }else{
        selectedId=null;
        chatTitle.textContent='Välj ett ärende';
