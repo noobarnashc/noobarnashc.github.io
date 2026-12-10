@@ -150,7 +150,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </div></div><div class="hero-mark" aria-hidden="true"><img src="uploads/Skarpt NBHC-emblem i rött och vitt.png" alt=""></div></section>
 <div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>NOOBARNAS HC</strong><span>Lag & community</span></div><div class="stat"><strong>COUNTER-STRIKE 2</strong><span>Vårt spel</span></div><div class="stat"><strong>SWEDEN</strong><span>Sverige</span></div></div></div>
 
-<section id="stream" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">NBHC · Twitch</div><h2 class="section-title">NBHC streamers.</h2></div><p class="section-copy">Här visas den NBHC-streamer som är live just nu.</p></div><div class="stream-box"><div class="stream-frame" id="twitch-player"></div><div class="stream-info"><div class="kicker">Streamer</div><h3 id="streamer-name">Kollar live-status...</h3><p id="streamer-description">Stream och namn uppdateras automatiskt beroende på vem som är live.</p><a class="btn" id="streamer-link" href="https://www.twitch.tv/norrpann" target="_blank" rel="noopener">Öppna Twitch ↗</a><button class="stream-switch" id="next-stream" type="button" disabled>Nästa stream →</button><p class="streamer-apply-prompt">Vill du bli en av NBHC:s streamers? <a href="#nbhc-application-section" id="streamer-apply-link">Ansök</a></p></div></div></div></section>
+<section id="stream" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">NBHC · Twitch</div><h2 class="section-title">NBHC streamers.</h2></div><p class="section-copy">Här visas den NBHC-streamer som är live just nu.</p></div><div class="stream-box"><div class="stream-frame" id="twitch-player"></div><div class="stream-info"><div class="kicker">Streamer</div><h3 id="streamer-name">Kollar live-status...</h3><p class="streamer-apply-prompt">Vill du bli en av NBHC:s streamers? <a href="#nbhc-application-section" id="streamer-apply-link">Ansök</a></p><a class="btn" id="streamer-link" href="https://www.twitch.tv/norrpann" target="_blank" rel="noopener">Öppna Twitch ↗</a><button class="stream-switch" id="next-stream" type="button" disabled>Nästa stream →</button></div></div></div></section>
 
 
 <section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">Spelartruppen</div><h2 class="section-title">Spelartruppen.</h2></div><p class="section-copy">Här hittar du spelarna i Noobarnas HC och deras roller i laget.</p></div>
@@ -275,7 +275,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
  }
  function showOffline(){
    name.textContent='Ingen är live';
-   description.textContent='Ingen av NBHC:s streamers sänder just nu.';
+   if(description)description.textContent='';
    link.href='https://www.twitch.tv/';
    link.textContent='Twitch ↗';
    document.getElementById('twitch-player').innerHTML='<div class="stream-offline"><img src="NBHClogga.png" alt="Noobarnas HC"><p>Ingen NBHC-streamer live just nu</p></div>';
@@ -285,7 +285,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
  }
  function showStreamer(streamer){
    name.textContent=streamer.name;
-   description.textContent=streamer.name+' är live på Twitch.';
+   if(description)description.textContent=streamer.name+' är live på Twitch.';
    link.href=streamer.url;
    link.textContent='Öppna Twitch ↗';
    if(player && currentChannel===streamer.channel)return;
