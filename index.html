@@ -196,6 +196,11 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 <style>
 
 /* Renare och mer lättläst supportchatt */
+#nbhc-support-widget{position:fixed;right:22px;bottom:22px;left:auto;display:flex;flex-direction:column;align-items:flex-end}
+#nbhc-support-panel{align-self:flex-end;margin-left:auto}
+#nbhc-support-toggle{align-self:flex-end;margin-left:auto}
+@media(max-width:580px){#nbhc-support-widget{right:14px;left:auto;bottom:14px}}
+
 #nbhc-support-widget{right:22px;bottom:22px;z-index:9999}
 #nbhc-support-toggle{display:flex;align-items:center;gap:9px;background:#171316;color:#eee;border:1px solid #382a30;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:.01em;box-shadow:0 8px 28px #0009;border-radius:999px;opacity:1}
 #nbhc-support-toggle:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#8f1728;box-shadow:0 0 10px #8f172866}
