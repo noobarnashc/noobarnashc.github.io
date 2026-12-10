@@ -95,7 +95,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <header><div class="wrap nav" id="nav">
   <a class="brand" href="#home"><img class="brand-logo" src="NBHClogga.png" alt="Noobarnas HC logo"><span>NOOBARNAS HC<small>SVENSKT CS2-LAG & COMMUNITY</small></span></a>
   <nav>
-    <a href="#team">Laget</a><a href="#news">Nyheter</a><a href="#results">Resultat</a><a href="#partners">Samarbeten</a><a href="#media">TikTok</a><a href="#stream">Stream</a><a class="mobile-discord" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a>
+    <a href="#team">Laget</a><a href="#news">Nyheter</a><a href="#leadership">Ledning</a><a href="#partners">Samarbeten</a><a href="#media">TikTok</a><a href="#stream">Stream</a><a class="mobile-discord" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord ↗</a>
   </nav>
   <a class="nav-cta" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a>
   <button class="menu" aria-label="Öppna meny" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
@@ -116,8 +116,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <div class="roster" id="roster-list"></div></div></section>
 <section class="dark-band" id="news"><div class="wrap"><div class="section-top"><div><div class="kicker">Senaste nytt</div><h2 class="section-title">Från NBHC.</h2></div><p class="section-copy">Nyheter och uppdateringar från laget och communityt.</p></div>
 <div class="news-grid" id="news-list"></div></div></section>
-<section id="results"><div class="wrap"><div class="section-top"><div><div class="kicker">Matcher</div><h2 class="section-title">Matcher & resultat.</h2></div><p class="section-copy">Här samlar vi matchresultat och placeringar från turneringar.</p></div>
-<div class="cards" id="results-list"></div></div></section>
+
 <section class="dark-band" id="partners"><div class="wrap"><div class="section-top"><div><div class="kicker">Samarbeten</div><h2 class="section-title">Våra samarbeten.</h2></div><p class="section-copy">Vi är öppna för samarbeten som passar NBHC och vårt community.</p></div>
 <div class="partner-row" id="partners-list"></div></div></section>
 
@@ -131,6 +130,16 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </div>
 </div>
 <script async src="https://www.tiktok.com/embed.js"></script></div></div></div></section>
+
+<section id="leadership" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">Bakom NBHC</div><h2 class="section-title">Ledningen.</h2></div><p class="section-copy">Personerna som driver och utvecklar Noobarnas HC.</p></div>
+<div class="roster">
+<article class="player"><span class="role">CEO & ledning</span><h3>Alleballe69</h3></article>
+<article class="player"><span class="role">Delägare & ledning</span><h3>Hampe</h3></article>
+<article class="player"><span class="role">Högt uppsatt ledning</span><h3>Hugo</h3></article>
+<article class="player"><span class="role">Högt uppsatt ledning</span><h3>Wille</h3></article>
+<article class="player"><span class="role">Ledning</span><h3>Benne</h3></article>
+<article class="player"><span class="role">Ledning</span><h3>Jojje</h3></article>
+</div></div></section>
 </main>
 
 <section id="nbhc-application-section" class="dark-band" hidden>
@@ -187,7 +196,6 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
  const players=data.players||[];
  document.getElementById('roster-list').innerHTML=players.map((p,i)=>'<article class="player'+(p.image?' has-image':'')+'">'+(p.image?'<img class="player-photo" src="'+esc(p.image)+'" alt="Spelarbild på '+esc(p.name)+'" loading="lazy">':'')+'<span class="role">'+esc(p.role)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.detail)+'</small></article>').join('');
  document.getElementById('news-list').innerHTML=(data.news||[]).map((n,i)=>'<article class="news '+(i===0?'feature':'')+'"><div><time>'+esc(n.date)+'</time><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></div></article>').join('');
- document.getElementById('results-list').innerHTML=(data.results||[]).map(n=>'<article class="card"><span class="card-label">'+esc(n.label)+'</span><h3>'+esc(n.title)+'</h3><p>'+esc(n.text)+'</p></article>').join('');
  document.getElementById('partners-list').innerHTML=(data.partners||[]).length?(data.partners||[]).map(p=>'<a class="partner" href="'+esc(p.url||'#')+'" target="_blank" rel="noopener">'+esc(p.name)+'</a>').join(''):'<div class="partner">Plats för framtida samarbeten</div>';
  if(data.social?.tiktok)document.getElementById('tiktok-link').href=data.social.tiktok;
  if(data.social?.discord)document.querySelectorAll('a[href*="discord.gg"]').forEach(a=>a.href=data.social.discord);
