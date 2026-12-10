@@ -181,4 +181,100 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
  setInterval(checkStreams,60000);
 })();;
 </script>
-\n</body></html>
+\n
+<style>
+#nbhc-support-widget{position:fixed;right:22px;bottom:22px;z-index:9999;font-family:Inter,Arial,sans-serif}
+#nbhc-support-toggle{background:#8f1728;color:#fff;border:1px solid #a83a4b;padding:14px 19px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 28px #0009}
+#nbhc-support-panel{display:none;width:min(360px,calc(100vw - 30px));height:470px;max-height:calc(100vh - 100px);margin-bottom:12px;background:#09090b;border:1px solid #5a2633;box-shadow:0 18px 55px #000b;flex-direction:column}
+#nbhc-support-panel.open{display:flex}
+#nbhc-support-head{padding:16px;background:linear-gradient(120deg,#35131d,#1b0b11);border-bottom:1px solid #5a2633;display:flex;justify-content:space-between;align-items:center}
+#nbhc-support-head strong{font-size:14px;letter-spacing:.08em}
+#nbhc-support-close{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+#nbhc-support-status{font-size:11px;color:#c9aeb5;padding:8px 14px;border-bottom:1px solid #21191b}
+#nbhc-support-messages{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.nbhc-support-msg{max-width:88%;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:#211116;border:1px solid #4a202b;color:#f4f1f2;align-self:flex-start}
+.nbhc-support-msg.mine{align-self:flex-end;background:#4b1421;border-color:#782438}
+.nbhc-support-msg small{display:block;color:#c7aeb5;font-size:10px;margin-bottom:4px}
+#nbhc-support-form{display:flex;gap:8px;padding:12px;border-top:1px solid #302027}
+#nbhc-support-input{min-width:0;flex:1;resize:none;background:#111114;color:#fff;border:1px solid #4a3037;padding:11px;font:inherit;font-size:13px}
+#nbhc-support-send{background:#8f1728;color:#fff;border:0;padding:0 14px;font-weight:900;cursor:pointer}
+#nbhc-support-send:disabled{opacity:.5;cursor:wait}
+</style>
+<div id="nbhc-support-widget">
+  <section id="nbhc-support-panel" aria-label="NBHC supportchatt">
+    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-close" aria-label="Stäng">×</button></div>
+    <div id="nbhc-support-status">Skriv till NBHC Ledning. Vi svarar här när någon är tillgänglig.</div>
+    <div id="nbhc-support-messages" aria-live="polite"><div class="nbhc-support-msg"><small>NBHC</small>Hej! Vad behöver du hjälp med?</div></div>
+    <form id="nbhc-support-form"><textarea id="nbhc-support-input" rows="2" maxlength="1500" placeholder="Skriv ditt meddelande..." required></textarea><button id="nbhc-support-send" type="submit">Skicka</button></form>
+  </section>
+  <button id="nbhc-support-toggle" type="button">Hjälp / Chatta med Ledning</button>
+</div>
+<script>
+(function(){
+  const API='https://nbhc-2b49a6.subhub.tr';
+  const panel=document.getElementById('nbhc-support-panel');
+  const toggle=document.getElementById('nbhc-support-toggle');
+  const close=document.getElementById('nbhc-support-close');
+  const form=document.getElementById('nbhc-support-form');
+  const input=document.getElementById('nbhc-support-input');
+  const send=document.getElementById('nbhc-support-send');
+  const messages=document.getElementById('nbhc-support-messages');
+  const status=document.getElementById('nbhc-support-status');
+  const storageKey='nbhc-support-ticket-v1';
+  let ticket=null, poller=null, seen=0;
+  try{ticket=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){ticket=null}
+  function show(){panel.classList.add('open');toggle.style.display='none';input.focus();if(ticket)refresh();startPolling()}
+  function hide(){panel.classList.remove('open');toggle.style.display='block';stopPolling()}
+  toggle.addEventListener('click',show);close.addEventListener('click',hide);
+  function stopPolling(){if(poller){clearInterval(poller);poller=null}}
+  function startPolling(){if(!poller&&ticket)poller=setInterval(refresh,3500)}
+  function addMessage(author,text,mine,time){
+    const item=document.createElement('div');item.className='nbhc-support-msg'+(mine?' mine':'');
+    const who=document.createElement('small');who.textContent=author||'NBHC Ledning';
+    const body=document.createElement('span');body.textContent=text||'';
+    item.append(who,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
+  }
+  async function request(path,options){
+    const headers=Object.assign({'Content-Type':'application/json'},options&&options.headers||{});
+    if(ticket&&ticket.ticketKey)headers['x-ticket-key']=ticket.ticketKey;
+    const response=await fetch(API+path,Object.assign({},options||{},{headers}));
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'Kunde inte nå supporten.');
+    return data;
+  }
+  async function refresh(){
+    if(!ticket)return;
+    try{
+      const data=await request('/api/support/'+encodeURIComponent(ticket.ticketId));
+      const list=data.messages||[];
+      if(list.length>seen){
+        list.slice(seen).forEach(m=>addMessage(m.author,m.message,m.author==='Du',m.time));
+        seen=list.length;
+      }
+      status.textContent='Ansluten till NBHC Ledning.';
+    }catch(error){status.textContent='Anslutningen tappades. Försöker igen...';}
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    const message=input.value.trim();if(!message)return;
+    send.disabled=true;
+    try{
+      if(!ticket){
+        const data=await request('/api/support',{method:'POST',body:JSON.stringify({message})});
+        ticket={ticketId:data.ticketId,ticketKey:data.ticketKey};
+        localStorage.setItem(storageKey,JSON.stringify(ticket));
+        messages.innerHTML='';seen=0;
+        await refresh();startPolling();
+      }else{
+        await request('/api/support/'+encodeURIComponent(ticket.ticketId),{method:'POST',body:JSON.stringify({message})});
+        await refresh();
+      }
+      input.value='';
+    }catch(error){status.textContent=error.message||'Meddelandet kunde inte skickas.';}
+    finally{send.disabled=false;}
+  });
+  if(ticket)status.textContent='Återansluter till ditt supportärende...';
+})();
+</script>
+
+</body></html>
