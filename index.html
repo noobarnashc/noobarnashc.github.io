@@ -66,6 +66,25 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 .player .role{color:#bd6675}
 .news,.card,.stream-info,.media-box,.partner{background:linear-gradient(145deg,#30131c,#281019 68%,#1f0c13);border-color:#5a2633}
 .partner{border-style:dashed}</style>
+
+<style>
+#nbhc-application-section{scroll-margin-top:90px}
+.nbhc-application-form{max-width:760px;padding:26px;background:linear-gradient(145deg,#171014,#0b0b0d);border:1px solid #39232b;border-radius:14px}
+.nbhc-application-field{display:flex;flex-direction:column;gap:9px;margin:0 0 20px;min-width:0}
+.nbhc-application-label{font-size:12px;font-weight:800;color:#e8dfe2;letter-spacing:.04em}
+.nbhc-application-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nbhc-application-choices label{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #392b31;border-radius:9px;background:#111014;color:#eee;font-size:13px;cursor:pointer}
+.nbhc-application-choices input{accent-color:#9b263c;width:16px;height:16px}
+.nbhc-application-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nbhc-application-field input:not([type=checkbox]),.nbhc-application-field textarea{width:100%;border:1px solid #393039;border-radius:9px;background:#111014;color:#fff;padding:13px;font:inherit;font-size:13px;outline:none}
+.nbhc-application-field input:focus,.nbhc-application-field textarea:focus{border-color:#9b5365;box-shadow:0 0 0 2px #8f172833}
+.nbhc-application-field input::placeholder,.nbhc-application-field textarea::placeholder{color:#8f858a}
+.nbhc-application-field textarea{resize:vertical;min-height:90px}
+.nbhc-application-status{color:#b9adb2;font-size:12px;margin:13px 0 0}
+.nbhc-application-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+#nbhc-application-submit:disabled{opacity:.55;cursor:wait}
+@media(max-width:580px){.nbhc-application-form{padding:18px}.nbhc-application-grid{grid-template-columns:1fr;gap:0}.nbhc-application-choices{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav" id="nav">
@@ -81,7 +100,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
   <div class="eyebrow"><i class="dot"></i> Svenskt CS2-lag & community</div>
   <h1>Noobarnas <span>HC.</span></h1>
   <p>Noobarnas HC är ett svenskt CS2-lag och community. Här samlas spelare som gillar Counter-Strike, gemenskap och tävling.</p>
-  <div class="actions"><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a><a class="btn secondary" href="#team">Spelartruppen</a></div>
+  <div class="actions"><a class="btn" href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Gå med i Discord <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a><a class="btn secondary" href="#team">Spelartruppen</a><a class="btn secondary" href="#nbhc-application-section">Ansök till NBHC</a></div>
 </div></div><div class="hero-mark" aria-hidden="true"><img src="uploads/Skarpt NBHC-emblem i rött och vitt.png" alt=""></div></section>
 <div class="stats"><div class="wrap stats-grid"><div class="stat"><strong>NOOBARNAS HC</strong><span>Lag & community</span></div><div class="stat"><strong>COUNTER-STRIKE 2</strong><span>Vårt spel</span></div><div class="stat"><strong>SWEDEN</strong><span>Sverige</span></div></div></div>
 
@@ -108,6 +127,34 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 </div>
 <script async src="https://www.tiktok.com/embed.js"></script></div></div></div></section>
 </main>
+
+<section id="nbhc-application-section" class="dark-band">
+  <div class="wrap">
+    <div class="section-top">
+      <div><div class="kicker">Bli en del av NBHC</div><h2 class="section-title">Ansök till NBHC.</h2></div>
+      <p class="section-copy">Välj vad du vill ansöka till och skicka in dina uppgifter. Ledningen tar emot ansökan via samma kanal som ledningschatten.</p>
+    </div>
+    <form id="nbhc-application-form" class="nbhc-application-form">
+      <div class="nbhc-application-field">
+        <span class="nbhc-application-label">Vad vill du ansöka till?</span>
+        <div class="nbhc-application-choices">
+          <label><input type="checkbox" name="roles" value="Main-laget"> <span>Main-laget</span></label>
+          <label><input type="checkbox" name="roles" value="B-laget"> <span>B-laget</span></label>
+          <label><input type="checkbox" name="roles" value="NBHC Mod"> <span>NBHC Mod</span></label>
+          <label><input type="checkbox" name="roles" value="Ambassadör"> <span>Ambassadör</span></label>
+        </div>
+      </div>
+      <div class="nbhc-application-grid">
+        <label class="nbhc-application-field"><span class="nbhc-application-label">Ditt CS-nickname</span><input name="nickname" type="text" maxlength="40" placeholder="Ditt nickname" required></label>
+        <label class="nbhc-application-field"><span class="nbhc-application-label">Ditt Discord-namn</span><input name="discord" type="text" maxlength="60" placeholder="Exempel: namn eller @namn" required></label>
+      </div>
+      <label class="nbhc-application-field"><span class="nbhc-application-label">Berätta kort om dig själv (valfritt)</span><textarea name="about" rows="4" maxlength="700" placeholder="Skriv några rader..."></textarea></label>
+      <input class="nbhc-application-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" id="nbhc-application-submit" type="submit">Skicka ansökan</button>
+      <p id="nbhc-application-status" class="nbhc-application-status" role="status" aria-live="polite">Ansökan skickas direkt till NBHC-ledningen.</p>
+    </form>
+  </div>
+</section>
 <footer><div class="wrap foot"><div><strong>NOOBARNAS HC</strong><br>Svenskt CS2-lag & community.</div><div>© <span id="year"></span> Noobarnas HC. Alla rättigheter förbehållna.</div><div><a href="https://discord.gg/THamuGgQfT" target="_blank" rel="noopener">Discord <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 5.03A18.2 18.2 0 0 0 15.2 3.6l-.56 1.14a16.7 16.7 0 0 0-5.28 0L8.8 3.6a18.1 18.1 0 0 0-4.54 1.43C1.39 9.28.61 13.42 1 17.5a18.3 18.3 0 0 0 5.56 2.82l1.2-1.96c-.66-.24-1.29-.55-1.88-.91l.46-.36c3.63 1.68 7.57 1.68 11.16 0l.47.36c-.6.36-1.23.67-1.89.91l1.2 1.96A18.2 18.2 0 0 0 23 17.5c.46-4.73-.78-8.83-3.27-12.47ZM8.52 14.95c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Zm6.96 0c-1.09 0-1.98-.99-1.98-2.2s.87-2.2 1.98-2.2 2 .99 1.98 2.2c0 1.21-.87 2.2-1.98 2.2Z"/></svg></a>　·　<a href="#home">Till toppen ↑</a></div></div></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
@@ -456,6 +503,48 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 })();
 </script>
 
+
+<script>
+(function(){
+ const form=document.getElementById('nbhc-application-form');
+ if(!form)return;
+ const API='https://nbhc-2b49a6.subhub.tr';
+ const button=document.getElementById('nbhc-application-submit');
+ const status=document.getElementById('nbhc-application-status');
+ form.addEventListener('submit',async function(event){
+   event.preventDefault();
+   const data=new FormData(form);
+   if(data.get('website'))return;
+   const roles=data.getAll('roles');
+   if(!roles.length){status.textContent='Välj minst ett område du vill ansöka till.';return;}
+   const nickname=String(data.get('nickname')||'').trim();
+   const discord=String(data.get('discord')||'').trim();
+   const about=String(data.get('about')||'').trim();
+   if(!nickname||!discord){status.textContent='Fyll i både nickname och Discord-namn.';return;}
+   const message=[
+     '📝 NY ANSÖKAN – NBHC',
+     '',
+     'Söker till: '+roles.join(', '),
+     'CS-nickname: '+nickname,
+     'Discord: '+discord,
+     'Om personen: '+(about||'Inte angivet'),
+     '',
+     'Skickad via NBHC:s hemsida.'
+   ].join('\n');
+   button.disabled=true;
+   status.textContent='Skickar ansökan...';
+   try{
+     const response=await fetch(API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(result.error||'Ansökan kunde inte skickas just nu.');
+     form.reset();
+     status.textContent='Ansökan skickad! NBHC-ledningen har fått den via ledningschatten. Håll koll på Discord.';
+   }catch(error){
+     status.textContent=error.message||'Något gick fel. Försök igen lite senare.';
+   }finally{button.disabled=false;}
+ });
+})();
+</script>
 </body></html>
 <style>
 .mobile-discord{display:none!important}
