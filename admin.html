@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#080809;--panel:#111012;--panel2:#171316;--line:#302329;--red:#8f1728;--red2:#b13a50;--text:#f4f1f2;--muted:#a99da2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}
-button{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,textarea{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
 .sidebar{background:#0d0c0e;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:28px}
 .brand{display:flex;align-items:center;gap:12px;padding:0 10px}.brand img{width:42px;height:42px;object-fit:contain}.brand strong{display:block;font-size:13px;letter-spacing:.13em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em}
 .nav-label{padding:0 11px;color:#806e74;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
@@ -22,8 +22,20 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
 .notice{border:1px solid #55303a;background:#1b1115;border-radius:10px;padding:17px 18px;color:#d9cbd0;margin:20px 0}.notice strong{color:#f0dfe4}.notice p{margin:5px 0 0;color:#b9aab0;font-size:12px}
 .empty{border:1px dashed #49343b;border-radius:12px;padding:34px 22px;text-align:center;color:var(--muted);background:#100e10}.empty .symbol{font-size:24px;color:#c66b7d}.empty h3{color:#eee;margin:10px 0 5px;font-size:16px}.empty p{max-width:490px;margin:0 auto;font-size:12px}
 .chip{display:inline-flex;padding:5px 9px;border:1px solid #55303a;border-radius:99px;color:#d58b99;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.action-btn{border:1px solid #65303d;background:#35141d;color:#fff;padding:9px 13px;border-radius:8px;cursor:pointer}.action-btn:hover{background:#51202d}.action-btn:disabled{opacity:.5;cursor:not-allowed}
+.support-layout{display:grid;grid-template-columns:minmax(230px, .75fr) minmax(0,1.5fr);gap:14px;min-height:480px}
+.ticket-panel,.chat-panel{background:#100e10;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+.panel-heading{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-heading strong{font-size:12px}.panel-heading small{color:var(--muted);font-size:11px}
+.ticket-list{max-height:590px;overflow:auto;padding:7px}
+.ticket-item{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--text);padding:12px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+.ticket-item:hover{background:#1b1518}.ticket-item.selected{background:#29131a;border-color:#63303d}.ticket-item strong{display:block;font-size:12px;overflow-wrap:anywhere}.ticket-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.chat-messages{padding:17px;display:flex;flex-direction:column;gap:12px;min-height:300px;max-height:460px;overflow:auto}
+.message{background:#1a1618;border:1px solid #35272c;border-radius:9px;padding:11px 13px;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}.message.visitor{align-self:flex-end;background:#29131a;border-color:#63303d}.message .meta{display:flex;gap:9px;color:#c77a89;font-size:10px;margin-bottom:5px}.message .body{font-size:12px;color:#eee}
+.reply-box{border-top:1px solid var(--line);padding:13px;display:flex;gap:9px;align-items:end}.reply-box textarea{resize:vertical;min-height:44px;max-height:140px;flex:1;background:#0b0a0b;color:white;border:1px solid #49343b;border-radius:8px;padding:11px;outline:none}.reply-box textarea:focus{border-color:#9c4052}
+.status-line{color:var(--muted);font-size:11px;padding:0 15px 12px;min-height:24px}.small-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px}
 .backlink{color:#c66b7d;text-decoration:none;font-size:12px}.backlink:hover{color:white}
-@media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{padding:14px;gap:15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px}.sidebar nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav-label,.sidebar-foot{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px}.nav-icon{display:none}main{padding-top:23px}.topbar{margin-bottom:25px}.grid{grid-template-columns:1fr}}
+@media(max-width:900px){.support-layout{grid-template-columns:1fr}.ticket-list{max-height:230px}.chat-messages{max-height:420px}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{padding:14px;gap:15px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px}.sidebar nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav-label,.sidebar-foot{display:none}.nav-btn{width:auto;white-space:nowrap;padding:9px 11px}.nav-icon{display:none}main{padding-top:23px}.topbar{margin-bottom:25px}.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -60,37 +72,53 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
       <article class="tile"><div class="tile-top"><span>05 / Media</span><span class="symbol">▶</span></div><h2>Streamers & samarbeten</h2><p>Hantera Twitch-profiler, länkar och samarbeten.</p></article>
       <article class="tile"><div class="tile-top"><span>06 / Webbplats</span><span class="symbol">⚙</span></div><h2>Inställningar</h2><p>Ändra webbplatsens grundläggande information och länkar.</p></article>
     </div>
-    <div class="notice"><strong>Första versionen är under uppbyggnad.</strong><p>Det här är gränssnittet till adminpanelen. Nästa steg är att koppla varje del till säker backend och befintlig supporttjänst innan den används för riktiga ärenden eller ändringar.</p></div>
+    <div class="notice"><strong>Adminpanelen byggs ut stegvis.</strong><p>Supporthjälpen är nu ansluten till admin-API:t. Övriga delar kopplas in separat innan de används för riktiga ändringar.</p></div>
   </section>
 
   <section class="view" id="view-support">
-    <div class="section-head"><div><h2>Supporthjälpen</h2><p>Besökarnas konversationer via “Chatta med Ledning”.</p></div><span class="chip">Kopplas in härnäst</span></div>
-    <div class="notice"><strong>Supporten använder redan NBHC:s befintliga tjänst.</strong><p>Vi ska koppla den här vyn till samma ärenden så att ledningen kan läsa, svara och avsluta konversationer härifrån. Inga meddelanden hämtas eller ändras ännu.</p></div>
-    <div class="empty"><div class="symbol">✉</div><h3>Supportinkorgen förbereds</h3><p>När den säkra adminanslutningen är klar visas inkomna ärenden här, med konversationshistorik och möjlighet att svara som NBHC Ledning.</p></div>
+    <div class="section-head">
+      <div><h2>Supporthjälpen</h2><p>Se inkomna ärenden och svara direkt från NBHC:s adminpanel.</p></div>
+      <button class="action-btn" id="refresh-tickets" type="button">Uppdatera ärenden</button>
+    </div>
+    <div class="support-layout">
+      <div class="ticket-panel">
+        <div class="panel-heading"><strong>INKORG</strong><small id="ticket-count">Hämtar…</small></div>
+        <div class="ticket-list" id="ticket-list"><div class="small-empty">Hämtar supportärenden…</div></div>
+      </div>
+      <div class="chat-panel">
+        <div class="panel-heading"><strong id="chat-title">Välj ett ärende</strong><small id="chat-date"></small></div>
+        <div class="chat-messages" id="chat-messages"><div class="small-empty">Välj ett ärende i inkorgen för att läsa konversationen.</div></div>
+        <div class="status-line" id="support-status" aria-live="polite"></div>
+        <form class="reply-box" id="reply-form">
+          <textarea id="reply-message" maxlength="1500" placeholder="Skriv ett svar till besökaren…" disabled required></textarea>
+          <button class="action-btn" id="send-reply" type="submit" disabled>Skicka svar</button>
+        </form>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="view-applications">
-    <div class="section-head"><div><h2>Ansökningar</h2><p>Main-laget, B-laget, NBHC Mod och ambassadör.</p></div><span class="chip">Kopplas in härnäst</span></div>
-    <div class="empty"><div class="symbol">▤</div><h3>Ansökningsinkorgen förbereds</h3><p>Ansökningarna skickas i nuläget via den befintliga supporttjänsten. Vi kopplar in hämtning och svar här efter att admin-API:t är säkrat.</p></div>
+    <div class="section-head"><div><h2>Ansökningar</h2><p>Main-laget, B-laget, NBHC Mod och ambassadör.</p></div><span class="chip">Under uppbyggnad</span></div>
+    <div class="empty"><div class="symbol">▤</div><h3>Ansökningshantering förbereds</h3><p>Ansökningarna skickas i nuläget via den befintliga supporttjänsten. Vi kopplar in en separat vy för ansökningarna efter att supportinkorgen är testad.</p></div>
   </section>
 
   <section class="view" id="view-roster">
-    <div class="section-head"><div><h2>Spelartrupp & ledning</h2><p>Redigera presentationerna som visas på hemsidan.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="section-head"><div><h2>Spelartrupp & ledning</h2><p>Redigera presentationerna som visas på hemsidan.</p></div><span class="chip">Under uppbyggnad</span></div>
     <div class="empty"><div class="symbol">♙</div><h3>Truppredigering förbereds</h3><p>Här ska ledningen kunna uppdatera spelare, roller, kontrakt och ledningsmedlemmar utan att redigera JSON-filer manuellt.</p></div>
   </section>
 
   <section class="view" id="view-news">
-    <div class="section-head"><div><h2>Nyheter</h2><p>Publicera och ändra nyheter på hemsidan.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="section-head"><div><h2>Nyheter</h2><p>Publicera och ändra nyheter på hemsidan.</p></div><span class="chip">Under uppbyggnad</span></div>
     <div class="empty"><div class="symbol">▧</div><h3>Nyhetsredigering förbereds</h3><p>Här ska ni kunna skapa, redigera och ta bort nyheter samt styra publicering direkt från adminpanelen.</p></div>
   </section>
 
   <section class="view" id="view-media">
-    <div class="section-head"><div><h2>Streamers & samarbeten</h2><p>Hantera profiler och externa länkar.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="section-head"><div><h2>Streamers & samarbeten</h2><p>Hantera profiler och externa länkar.</p></div><span class="chip">Under uppbyggnad</span></div>
     <div class="empty"><div class="symbol">▶</div><h3>Mediahantering förbereds</h3><p>Här ska ni kunna ändra Twitch-kanaler, streamer-namn och samarbetspartners.</p></div>
   </section>
 
   <section class="view" id="view-settings">
-    <div class="section-head"><div><h2>Webbplatsinställningar</h2><p>Grundläggande information och länkar.</p></div><span class="chip">Kopplas in härnäst</span></div>
+    <div class="section-head"><div><h2>Webbplatsinställningar</h2><p>Grundläggande information och länkar.</p></div><span class="chip">Under uppbyggnad</span></div>
     <div class="empty"><div class="symbol">⚙</div><h3>Inställningar förbereds</h3><p>Här ska ni kunna ändra hemsidans beskrivning, Discord-inbjudan och sociala länkar.</p></div>
   </section>
 </main>
@@ -105,7 +133,125 @@ main{min-width:0;padding:32px clamp(18px,4vw,54px) 55px}.topbar{display:flex;jus
    buttons.forEach(item=>item.classList.toggle('active',item===button));
    views.forEach(view=>view.classList.toggle('active',view.id==='view-'+id));
    title.textContent=button.textContent.trim();
+   if(id==='support'&&!supportLoaded) loadTickets();
  }));
+
+ const ticketList=document.getElementById('ticket-list');
+ const ticketCount=document.getElementById('ticket-count');
+ const chatTitle=document.getElementById('chat-title');
+ const chatDate=document.getElementById('chat-date');
+ const chatMessages=document.getElementById('chat-messages');
+ const statusLine=document.getElementById('support-status');
+ const replyForm=document.getElementById('reply-form');
+ const replyMessage=document.getElementById('reply-message');
+ const sendButton=document.getElementById('send-reply');
+ const refreshButton=document.getElementById('refresh-tickets');
+ let tickets=[];
+ let selectedId=null;
+ let supportLoaded=false;
+
+ function escapeHtml(value){
+   return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ }
+ function formatDate(value){
+   if(!value)return '';
+   const date=new Date(typeof value==='number'?value:Number(value)||value);
+   return Number.isNaN(date.getTime())?'':date.toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'});
+ }
+ function getTicketId(ticket){return String(ticket.id||ticket.ticketId||'');}
+ function renderTickets(){
+   ticketCount.textContent=tickets.length+' ärenden';
+   if(!tickets.length){
+     ticketList.innerHTML='<div class="small-empty">Inga supportärenden hittades.</div>';
+     return;
+   }
+   ticketList.innerHTML=tickets.map(ticket=>{
+     const id=getTicketId(ticket);
+     const messages=Array.isArray(ticket.messages)?ticket.messages:[];
+     const last=messages[messages.length-1];
+     const preview=last?.message||'Inget meddelande';
+     return '<button type="button" class="ticket-item '+(id===selectedId?'selected':'')+'" data-ticket-id="'+escapeHtml(id)+'"><strong>'+escapeHtml(ticket.name||('Ärende '+id))+'</strong><small>'+escapeHtml(formatDate(last?.time||ticket.createdAt))+' · '+escapeHtml(preview.slice(0,75))+'</small></button>';
+   }).join('');
+   ticketList.querySelectorAll('[data-ticket-id]').forEach(button=>{
+     button.addEventListener('click',()=>selectTicket(button.dataset.ticketId));
+   });
+ }
+ function renderMessages(ticket){
+   const messages=Array.isArray(ticket.messages)?ticket.messages:[];
+   chatMessages.innerHTML=messages.length?messages.map(message=>{
+     const author=message.author||'Meddelande';
+     const isVisitor=/besökare|du/i.test(author);
+     return '<div class="message '+(isVisitor?'visitor':'')+'"><div class="meta"><strong>'+escapeHtml(author)+'</strong><span>'+escapeHtml(formatDate(message.time))+'</span></div><div class="body">'+escapeHtml(message.message||'')+'</div></div>';
+   }).join(''):'<div class="small-empty">Det finns inga meddelanden i ärendet.</div>';
+   chatMessages.scrollTop=chatMessages.scrollHeight;
+ }
+ function selectTicket(id){
+   const ticket=tickets.find(item=>getTicketId(item)===id);
+   if(!ticket)return;
+   selectedId=id;
+   chatTitle.textContent=ticket.name||('Ärende '+id);
+   chatDate.textContent=ticket.archived?'Arkiverat':'';
+   replyMessage.disabled=false;
+   sendButton.disabled=false;
+   statusLine.textContent='';
+   renderMessages(ticket);
+   renderTickets();
+ }
+ async function loadTickets(){
+   supportLoaded=true;
+   refreshButton.disabled=true;
+   ticketList.innerHTML='<div class="small-empty">Hämtar supportärenden…</div>';
+   statusLine.textContent='Ansluter till supportservern…';
+   try{
+     const response=await fetch('/api/admin/support',{method:'GET',credentials:'same-origin',headers:{'Accept':'application/json','Cache-Control':'no-cache'}});
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(data.error||('Serverfel ('+response.status+')'));
+     tickets=Array.isArray(data.tickets)?data.tickets:[];
+     renderTickets();
+     if(selectedId&&tickets.some(item=>getTicketId(item)===selectedId)){
+       selectTicket(selectedId);
+     }else{
+       selectedId=null;
+       chatTitle.textContent='Välj ett ärende';
+       chatDate.textContent='';
+       chatMessages.innerHTML='<div class="small-empty">Välj ett ärende i inkorgen för att läsa konversationen.</div>';
+       replyMessage.disabled=true;
+       sendButton.disabled=true;
+     }
+     statusLine.textContent='Inkorgen är uppdaterad.';
+   }catch(error){
+     ticketList.innerHTML='<div class="small-empty">Kunde inte hämta ärendena.</div>';
+     statusLine.textContent=error.message||'Något gick fel vid hämtningen.';
+   }finally{
+     refreshButton.disabled=false;
+   }
+ }
+ refreshButton.addEventListener('click',loadTickets);
+ replyForm.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const message=replyMessage.value.trim();
+   if(!selectedId||!message)return;
+   sendButton.disabled=true;
+   statusLine.textContent='Skickar svar…';
+   try{
+     const response=await fetch('/api/admin/support/'+encodeURIComponent(selectedId)+'/reply',{
+       method:'POST',
+       credentials:'same-origin',
+       headers:{'Content-Type':'application/json','Accept':'application/json'},
+       body:JSON.stringify({message})
+     });
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(data.error||('Serverfel ('+response.status+')'));
+     replyMessage.value='';
+     statusLine.textContent='Svaret skickades. Uppdaterar konversationen…';
+     await loadTickets();
+     if(selectedId)selectTicket(selectedId);
+   }catch(error){
+     statusLine.textContent=error.message||'Kunde inte skicka svaret.';
+   }finally{
+     sendButton.disabled=!selectedId;
+   }
+ });
 })();
 </script>
 </body>
