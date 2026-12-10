@@ -438,6 +438,24 @@ fetch('/data/site.json').then(r=>{if(!r.ok)throw new Error('Content not found');
 }
 </style>
 
+
+<script>
+(function(){
+  var invite='https://discord.gg/THamuGgQfT';
+  var appInvite='discord://-/invite/THamuGgQfT';
+  function setDiscordLinks(){
+    var mobile=window.matchMedia('(max-width: 850px)').matches;
+    document.querySelectorAll('a[href*="discord.gg"],a.mobile-discord').forEach(function(link){
+      link.href=mobile?appInvite:invite;
+      if(mobile){link.removeAttribute('target');link.removeAttribute('rel');}
+      else {link.target='_blank';link.rel='noopener';}
+    });
+  }
+  setDiscordLinks();
+  window.addEventListener('resize',setDiscordLinks);
+})();
+</script>
+
 </body></html>
 <style>
 .mobile-discord{display:none!important}
