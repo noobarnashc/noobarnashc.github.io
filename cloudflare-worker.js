@@ -37,12 +37,22 @@ export default {
 
       const now = new Date().toISOString();
       const conversationKey = "conv:" + conversationId;
-      const conversation = await env.NBHC_CHAT.get(conversationKey, "json") || {
-        id: conversationId,
-        createdAt: now,
-        threadId: null,
-        lastMessageId: null
-      };
+      let conversation = await env.NBHC_CHAT.get(conversationKey, "json");
+      const isNewConversation = !conversation;
+      if (!conversation) {
+        const sequenceKey = isApplication ? "sequence:applications" : "sequence:leadership";
+        const previousSequence = Number(await env.NBHC_CHAT.get(sequenceKey) || 0);
+        const sequence = previousSequence + 1;
+        await env.NBHC_CHAT.put(sequenceKey, String(sequence));
+        conversation = {
+          id: conversationId,
+          createdAt: now,
+          threadId: null,
+          lastMessageId: null,
+          type: isApplication ? "application" : "leadership",
+          sequence
+        };
+      }
 
       if (conversation.closed) return json({ error: "Konversationen är stängd. Starta en ny chatt." }, 409);
       if (conversation.threadId) {
@@ -64,7 +74,7 @@ export default {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            content: (isApplication ? "📝 **NY ANSÖKAN – " : "🆕 **Webbchatt – ") + conversationId + "**\n" + message,
+            content: (conversation.type === "application" ? "📝 **ANSÖKNING #" + conversation.sequence + "**" : "🗯️ **CHATT MED LEDNING #" + conversation.sequence + "**") + "\n" + message,
             username: "NBHC Hemsida",
             allowed_mentions: { parse: [] }
           })
@@ -89,7 +99,7 @@ export default {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({
-                name: (isApplication ? "Ansökan - " + (applicationName || conversationId.slice(0, 12)) : "Webbchatt " + conversationId.slice(0, 12)).slice(0, 100),
+                name: (conversation.type === "application" ? "Ansökning #" : "Chatta med ledning #") + conversation.sequence,
                 auto_archive_duration: 1440
               })
             }
