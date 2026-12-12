@@ -348,7 +348,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
 </style>
 <div id="nbhc-support-widget">
   <section id="nbhc-support-panel" aria-label="NBHC supportchatt">
-    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-minimize" type="button" aria-label="Minimera chatten" title="Minimera">−</button><button id="nbhc-support-close" type="button" aria-label="Stäng">×</button></div>
+    <div id="nbhc-support-head"><strong>NBHC SUPPORT</strong><button id="nbhc-support-end" type="button" title="Stäng konversationen" style="border:0;border-radius:8px;background:#302027;color:#eee;padding:7px 9px;font-size:10px;cursor:pointer">Stäng</button><button id="nbhc-support-minimize" type="button" aria-label="Minimera chatten" title="Minimera">−</button><button id="nbhc-support-close" type="button" aria-label="Stäng">×</button></div>
     <div id="nbhc-support-status">Skriv till NBHC Ledning. Vi svarar här när någon är tillgänglig.</div>
     <div id="nbhc-support-messages" aria-live="polite"><div class="nbhc-support-msg"><small>NBHC</small>Hej! Vad behöver du hjälp med?</div></div>
     <form id="nbhc-support-form"><textarea id="nbhc-support-input" rows="2" maxlength="1500" placeholder="Skriv ditt meddelande..." required></textarea><button id="nbhc-support-send" type="submit">Skicka</button></form>
@@ -362,6 +362,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
   const toggle=document.getElementById('nbhc-support-toggle');
   const close=document.getElementById('nbhc-support-close');
   const minimize=document.getElementById('nbhc-support-minimize');
+  const endButton=document.getElementById('nbhc-support-end');
   const form=document.getElementById('nbhc-support-form');
   const input=document.getElementById('nbhc-support-input');
   const send=document.getElementById('nbhc-support-send');
@@ -371,81 +372,74 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
   let conversationId=localStorage.getItem(STORAGE_KEY)||'';
   const seenReplies=new Set();
   let pollTimer=null;
-
-  function newConversationId(){
-    return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('nbhc-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
+  let closed=false;
+  function newConversationId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('nbhc-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));}
+  function resetChat(){
+    conversationId='';closed=false;localStorage.removeItem(STORAGE_KEY);seenReplies.clear();
+    messages.innerHTML='';addMessage('NBHC','Hej! Vad behöver du hjälp med?',false,'welcome-'+Date.now());
+    input.disabled=false;send.disabled=false;input.value='';
+    endButton.textContent='Stäng';endButton.title='Stäng konversationen';
+    status.textContent='Skriv till NBHC Ledning. Vi svarar här när någon är tillgänglig.';
   }
-  function show(){
-    panel.classList.add('open');panel.style.display='flex';toggle.style.display='none';
-    if(input)input.focus();
-    startPolling();
-  }
-  function hide(){
-    panel.classList.remove('open');panel.style.display='none';toggle.style.display='flex';
-    stopPolling();
+  function show(){if(closed)resetChat();panel.classList.add('open');panel.style.display='flex';toggle.style.display='none';if(input&&!input.disabled)input.focus();startPolling();}
+  function hide(){panel.classList.remove('open');panel.style.display='none';toggle.style.display='flex';stopPolling();}
+  function markClosed(by){
+    closed=true;input.disabled=true;send.disabled=true;
+    status.textContent=by==='leadership'?'Ledningen har stängt konversationen.':'Du har stängt konversationen.';
+    endButton.textContent='Ny chatt';endButton.title='Starta en ny konversation';
   }
   toggle.addEventListener('click',show);
   close.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
   minimize.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
+  endButton.addEventListener('click',async function(){
+    if(closed){resetChat();input.focus();return;}
+    if(!conversationId){resetChat();return;}
+    endButton.disabled=true;
+    try{
+      const r=await fetch(API+'/api/support/close',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||'Kunde inte stänga chatten.');
+      markClosed('visitor');
+    }catch(e){status.textContent=e.message||'Kunde inte stänga chatten.';}
+    finally{endButton.disabled=false;}
+  });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))hide()});
-
   function addMessage(author,text,mine,id){
-    if(id&&seenReplies.has(id))return;
-    if(id)seenReplies.add(id);
+    if(id&&seenReplies.has(id))return;if(id)seenReplies.add(id);
     const item=document.createElement('div');item.className='nbhc-support-msg'+(mine?' mine':'');
     const who=document.createElement('small');who.textContent=author;
     const body=document.createElement('span');body.textContent=text;
     item.append(who,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
   }
   async function pollReplies(){
-    if(!conversationId)return;
+    if(!conversationId||closed)return;
     try{
       const response=await fetch(API+'/api/support/replies?conversationId='+encodeURIComponent(conversationId),{cache:'no-store'});
       if(!response.ok)return;
       const data=await response.json();
-      (data.replies||[]).forEach(function(reply){
-        addMessage(reply.author||'NBHC Ledning',reply.content||'',false,reply.id);
-      });
+      (data.replies||[]).forEach(function(reply){addMessage(reply.author||'NBHC Ledning',reply.content||'',false,reply.id);});
+      if(data.closed){markClosed(data.closedBy||'leadership');return;}
       if(data.repliesReady)status.textContent='Chatten är kopplad till NBHC-ledningen. Svaren visas här.';
     }catch(_){}
   }
-  function startPolling(){
-    if(pollTimer)return;
-    pollReplies();
-    pollTimer=setInterval(pollReplies,4000);
-  }
-  function stopPolling(){
-    if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
-  }
+  function startPolling(){if(pollTimer)return;pollReplies();pollTimer=setInterval(pollReplies,4000);}
+  function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
   form.addEventListener('submit',async function(event){
-    event.preventDefault();
+    event.preventDefault();if(closed)return;
     const message=input.value.trim();if(!message)return;
     if(!conversationId)conversationId=newConversationId();
-    send.disabled=true;status.textContent='Skickar till Discord #dc-hjälp...';
+    send.disabled=true;status.textContent='Skickar till Discord...';
     try{
-      const response=await fetch(API+'/api/support',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message,conversationId})
-      });
+      const response=await fetch(API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,conversationId})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'Meddelandet kunde inte skickas.');
-      conversationId=data.conversationId||conversationId;
-      localStorage.setItem(STORAGE_KEY,conversationId);
-      addMessage('Du',message,true,'visitor-'+Date.now());
-      input.value='';
-      status.textContent=data.repliesReady
-        ?'Meddelandet skickat. Du får ledningens svar här.'
-        :data.threadError
-          ?'Meddelandet kom fram, men tråden kunde inte skapas (Discord '+data.threadError.status+').'
-          :'Meddelandet skickat till Discord #dc-hjälp. Väntar på att boten kopplas in.';
+      conversationId=data.conversationId||conversationId;localStorage.setItem(STORAGE_KEY,conversationId);
+      addMessage('Du',message,true,'visitor-'+Date.now());input.value='';
+      status.textContent=data.repliesReady?'Meddelandet skickat. Du får ledningens svar här.':data.threadError?'Meddelandet kom fram, men tråden kunde inte skapas (Discord '+data.threadError.status+').':'Meddelandet skickat till Discord #dc-hjälp.';
       startPolling();
-    }catch(error){
-      status.textContent=error.message||'Meddelandet kunde inte skickas.';
-    }finally{
-      send.disabled=false;input.focus();
-    }
+    }catch(error){status.textContent=error.message||'Meddelandet kunde inte skickas.';}
+    finally{if(!closed)send.disabled=false;input.focus();}
   });
-  if(conversationId&&panel.classList.contains('open'))startPolling();
   status.textContent='Skriv här – meddelandena skickas direkt till Discord #dc-hjälp.';
 })();
 </script>
