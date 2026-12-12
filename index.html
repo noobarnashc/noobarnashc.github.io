@@ -589,6 +589,81 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
  const API='https://nbhc-discord-support.noobarnashc.workers.dev';
  const button=document.getElementById('nbhc-application-submit');
  const status=document.getElementById('nbhc-application-status');
+ const STORAGE_KEY='nbhc_application_conversation_v1';
+ let conversationId=localStorage.getItem(STORAGE_KEY)||'';
+ let closed=false;
+ let timer=null;
+ const seen=new Set();
+
+ const chat=document.createElement('div');
+ chat.id='nbhc-application-chat';
+ chat.hidden=true;
+ chat.style.cssText='margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#101012;';
+ chat.innerHTML='<strong style="display:block;margin-bottom:8px;color:#fff">Ansökningschatt</strong><p id="nbhc-application-chat-status" class="nbhc-application-status">Här kan du fortsätta prata med NBHC-ledningen om din ansökan.</p><div id="nbhc-application-chat-messages" aria-live="polite" style="display:flex;flex-direction:column;gap:9px;max-height:260px;overflow:auto;margin:14px 0"></div><form id="nbhc-application-chat-form" style="display:flex;gap:8px;align-items:flex-end"><textarea id="nbhc-application-chat-input" rows="2" maxlength="1500" placeholder="Skriv ett meddelande..." required style="flex:1;min-width:0;background:#09090b;color:#fff;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit"></textarea><button class="btn" type="submit" id="nbhc-application-chat-send">Skicka</button></form><button type="button" id="nbhc-application-chat-close" class="btn secondary" style="margin-top:12px">Stäng ansökningschatten</button>';
+ form.insertAdjacentElement('afterend',chat);
+ const chatStatus=chat.querySelector('#nbhc-application-chat-status');
+ const chatMessages=chat.querySelector('#nbhc-application-chat-messages');
+ const chatForm=chat.querySelector('#nbhc-application-chat-form');
+ const chatInput=chat.querySelector('#nbhc-application-chat-input');
+ const chatSend=chat.querySelector('#nbhc-application-chat-send');
+ const closeButton=chat.querySelector('#nbhc-application-chat-close');
+
+ function addMessage(author,content,id){
+   if(id&&seen.has(id))return;
+   if(id)seen.add(id);
+   const item=document.createElement('div');
+   item.style.cssText='padding:10px 12px;border:1px solid #30272c;border-radius:9px;background:#171316;color:#eee;white-space:pre-wrap;overflow-wrap:anywhere';
+   const who=document.createElement('strong');who.textContent=author;who.style.cssText='display:block;font-size:11px;color:#c58b98;margin-bottom:4px';
+   const body=document.createElement('span');body.textContent=content;
+   item.append(who,body);chatMessages.append(item);chatMessages.scrollTop=chatMessages.scrollHeight;
+ }
+ function markClosed(by){
+   closed=true;chatInput.disabled=true;chatSend.disabled=true;closeButton.textContent='Ansökningschatten är stängd';
+   closeButton.disabled=true;
+   chatStatus.textContent=by==='leadership'?'NBHC-ledningen har stängt ansökningschatten.':'Du har stängt ansökningschatten.';
+   if(timer){clearInterval(timer);timer=null;}
+ }
+ async function poll(){
+   if(!conversationId||closed)return;
+   try{
+     const response=await fetch(API+'/api/support/replies?conversationId='+encodeURIComponent(conversationId),{cache:'no-store'});
+     if(!response.ok)return;
+     const data=await response.json();
+     (data.replies||[]).forEach(reply=>addMessage(reply.author||'NBHC Ledning',reply.content||'',reply.id));
+     if(data.closed){markClosed(data.closedBy||'leadership');return;}
+     if(data.repliesReady)chatStatus.textContent='Ansökan mottagen. Ledningens svar visas här.';
+   }catch(_){}
+ }
+ function startPolling(){if(timer)return;poll();timer=setInterval(poll,4000);}
+ async function sendMessage(message){
+   const response=await fetch(API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,conversationId})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||'Meddelandet kunde inte skickas.');
+   addMessage('Du',message,'app-visitor-'+Date.now());
+ }
+ chatForm.addEventListener('submit',async function(event){
+   event.preventDefault();if(closed)return;
+   const message=chatInput.value.trim();if(!message)return;
+   chatSend.disabled=true;chatStatus.textContent='Skickar...';
+   try{await sendMessage(message);chatInput.value='';chatStatus.textContent='Meddelandet skickat.';}
+   catch(error){chatStatus.textContent=error.message||'Kunde inte skicka meddelandet.';}
+   finally{if(!closed)chatSend.disabled=false;chatInput.focus();}
+ });
+ closeButton.addEventListener('click',async function(){
+   if(closed)return;
+   closeButton.disabled=true;chatStatus.textContent='Stänger ansökningschatten...';
+   try{
+     const response=await fetch(API+'/api/support/close',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId})});
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(result.error||'Kunde inte stänga chatten.');
+     markClosed('visitor');
+   }catch(error){chatStatus.textContent=error.message||'Kunde inte stänga chatten.';closeButton.disabled=false;}
+ });
+ if(conversationId){
+   chat.hidden=false;
+   status.textContent='Du har en pågående ansökningschatt. Fortsätt skriva till ledningen här.';
+   startPolling();
+ }
  form.addEventListener('submit',async function(event){
    event.preventDefault();
    const data=new FormData(form);
@@ -598,28 +673,23 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
    const nickname=String(data.get('nickname')||'').trim();
    const discord=String(data.get('discord')||'').trim();
    const about=String(data.get('about')||'').trim();
-   if(!nickname||!discord){status.textContent='Fyll i både nickname och Discord-namn.';return;}
-   const message=[
-     '📝 NY ANSÖKAN – NBHC',
-     '',
-     'Söker till: '+roles.join(', '),
-     'CS-nickname: '+nickname,
-     'Discord: '+discord,
-     'Om personen: '+(about||'Inte angivet'),
-     '',
-     'Skickad via NBHC:s hemsida.'
-   ].join('\n');
-   button.disabled=true;
-   status.textContent='Skickar ansökan...';
+   if(!nickname||!discord||!about){status.textContent='Fyll i alla uppgifter innan du skickar ansökan.';return;}
+   const message=['📝 NY ANSÖKAN – NBHC','','Söker till: '+roles.join(', '),'CS-nickname: '+nickname,'Discord: '+discord,'Om personen: '+about,'','Skickad via NBHC:s hemsida.'].join('\n');
+   button.disabled=true;status.textContent='Skickar ansökan...';
    try{
      const response=await fetch(API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,type:'application',title:nickname})});
      const result=await response.json().catch(()=>({}));
      if(!response.ok)throw new Error(result.error||'Ansökan kunde inte skickas just nu.');
-     form.reset();
-     status.textContent='Ansökan skickad! NBHC-ledningen har fått den via ledningschatten. Håll koll på Discord.';
-   }catch(error){
-     status.textContent=error.message||'Något gick fel. Försök igen lite senare.';
-   }finally{button.disabled=false;}
+     conversationId=result.conversationId;
+     if(!conversationId)throw new Error('Ansökan skickades men chatt-ID saknas. Kontakta ledningen i Discord.');
+     localStorage.setItem(STORAGE_KEY,conversationId);
+     form.reset();chat.hidden=false;
+     addMessage('Du','Ansökan skickad. Du kan skriva fler meddelanden här.','application-welcome-'+conversationId);
+     status.textContent='Ansökan skickad till NBHC-ledningen.';
+     chatStatus.textContent=result.repliesReady?'Ansökan mottagen. Du kan chatta med ledningen här.':'Ansökan skickad. Anslutning till ansökningschatten startar när Discord-tråden är skapad.';
+     startPolling();chat.scrollIntoView({behavior:'smooth',block:'nearest'});
+   }catch(error){status.textContent=error.message||'Något gick fel. Försök igen lite senare.';}
+   finally{button.disabled=false;}
  });
 })();
 </script>
