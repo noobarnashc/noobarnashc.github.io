@@ -146,7 +146,7 @@ export default {
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              content: "🔒 **Besökaren har stängt konversationen från hemsidan.**\nTråden kan nu raderas av ledningen.",
+              content: "Denna chatt är nu stäng 🔒",
               allowed_mentions: { parse: [] }
             })
           });
