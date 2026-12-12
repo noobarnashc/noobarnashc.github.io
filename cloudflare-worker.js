@@ -50,8 +50,7 @@ export default {
           body: JSON.stringify({ content: message, allowed_mentions: { parse: [] } })
         });
         if (!followup.ok) return json({ error: "Kunde inte skicka i supporttråden (Discord " + followup.status + ")." }, 502);
-        const sent = await followup.json();
-        conversation.lastMessageId = sent.id;
+        await followup.json();
         conversation.updatedAt = now;
         await env.NBHC_CHAT.put(conversationKey, JSON.stringify(conversation), { expirationTtl: 60 * 60 * 24 * 30 });
         return json({ ok: true, conversationId, repliesReady: true });
