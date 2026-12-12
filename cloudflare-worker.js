@@ -26,6 +26,8 @@ export default {
       try { body = await request.json(); } catch { return json({ error: "Ogiltig förfrågan." }, 400); }
 
       const message = typeof body.message === "string" ? body.message.trim() : "";
+      const isApplication = body.type === "application";
+      const applicationName = typeof body.title === "string" ? body.title.trim().slice(0, 40) : "";
       let conversationId = typeof body.conversationId === "string" ? body.conversationId.trim() : "";
       if (!message || message.length > 1500) {
         return json({ error: "Meddelandet måste innehålla 1–1500 tecken." }, 400);
@@ -62,7 +64,7 @@ export default {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            content: "🆕 **Webbchatt – " + conversationId + "**\n" + message,
+            content: (isApplication ? "📝 **NY ANSÖKAN – " : "🆕 **Webbchatt – ") + conversationId + "**\n" + message,
             username: "NBHC Hemsida",
             allowed_mentions: { parse: [] }
           })
@@ -87,7 +89,7 @@ export default {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({
-                name: "Webbchatt " + conversationId.slice(0, 12),
+                name: (isApplication ? "Ansökan - " + (applicationName || conversationId.slice(0, 12)) : "Webbchatt " + conversationId.slice(0, 12)).slice(0, 100),
                 auto_archive_duration: 1440
               })
             }
