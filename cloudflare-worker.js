@@ -1,3 +1,4 @@
+// NBHC two-way support worker; deployed from GitHub main branch.
 export default {
   async fetch(request, env) {
     const allowedOrigin = "https://noobarnashc.github.io";
