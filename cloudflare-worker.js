@@ -42,6 +42,21 @@ export default {
         lastMessageId: null
       };
 
+      if (conversation.closed) return json({ error: "Konversationen är stängd. Starta en ny chatt." }, 409);
+      if (conversation.threadId) {
+        const followup = await fetch("https://discord.com/api/v10/channels/" + conversation.threadId + "/messages", {
+          method: "POST",
+          headers: { "Authorization": "Bot " + env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" },
+          body: JSON.stringify({ content: message, allowed_mentions: { parse: [] } })
+        });
+        if (!followup.ok) return json({ error: "Kunde inte skicka i supporttråden (Discord " + followup.status + ")." }, 502);
+        const sent = await followup.json();
+        conversation.lastMessageId = sent.id;
+        conversation.updatedAt = now;
+        await env.NBHC_CHAT.put(conversationKey, JSON.stringify(conversation), { expirationTtl: 60 * 60 * 24 * 30 });
+        return json({ ok: true, conversationId, repliesReady: true });
+      }
+
       let discordResponse;
       try {
         discordResponse = await fetch(env.DISCORD_WEBHOOK_URL + "?wait=true", {
@@ -110,6 +125,21 @@ export default {
       });
     }
 
+    if (request.method === "POST" && url.pathname === "/api/support/close") {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Ogiltig förfrågan." }, 400); }
+      const id = typeof body.conversationId === "string" ? body.conversationId.trim() : "";
+      if (!/^[a-zA-Z0-9_-]{8,80}$/.test(id)) return json({ error: "Ogiltigt chatt-ID." }, 400);
+      const key = "conv:" + id;
+      const conversation = await env.NBHC_CHAT.get(key, "json");
+      if (!conversation) return json({ error: "Chatten hittades inte." }, 404);
+      conversation.closed = true;
+      conversation.closedBy = "visitor";
+      conversation.closedAt = new Date().toISOString();
+      await env.NBHC_CHAT.put(key, JSON.stringify(conversation), { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ ok: true, closed: true });
+    }
+
     if (request.method === "GET" && url.pathname === "/api/support/replies") {
       const conversationId = (url.searchParams.get("conversationId") || "").trim();
       if (!/^[a-zA-Z0-9_-]{8,80}$/.test(conversationId)) {
@@ -118,7 +148,7 @@ export default {
       const conversation = await env.NBHC_CHAT.get("conv:" + conversationId, "json");
       if (!conversation) return json({ error: "Chatten hittades inte." }, 404);
       const replies = await env.NBHC_CHAT.get("replies:" + conversationId, "json") || [];
-      return json({ ok: true, replies, repliesReady: !!conversation.threadId });
+      return json({ ok: true, replies, repliesReady: !!conversation.threadId, closed: !!conversation.closed, closedBy: conversation.closedBy || null });
     }
 
     return json({ error: "Not found" }, 404);
@@ -148,7 +178,16 @@ export default {
       let replies = await env.NBHC_CHAT.get("replies:" + conversation.id, "json") || [];
       for (const item of messages) {
         if (item.author && !item.author.bot && typeof item.content === "string" && item.content.trim()) {
-          replies.push({
+          if (item.content.trim().toLowerCase() === "!stäng") {
+            conversation.closed = true;
+            conversation.closedBy = "leadership";
+            conversation.closedAt = item.timestamp;
+            await fetch("https://discord.com/api/v10/channels/" + conversation.threadId + "/messages", {
+              method: "POST",
+              headers: { "Authorization": "Bot " + env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" },
+              body: JSON.stringify({ content: "🔒 Konversationen har stängts av ledningen." })
+            });
+          } else replies.push({
             id: item.id,
             author: item.author.global_name || item.author.username || "NBHC Ledning",
             content: item.content.slice(0, 2000),
