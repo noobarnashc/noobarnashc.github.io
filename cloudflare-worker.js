@@ -82,9 +82,19 @@ export default {
             const thread = await threadResponse.json();
             conversation.threadId = thread.id;
             conversation.lastMessageId = thread.id;
+            conversation.threadError = null;
+          } else {
+            const errorText = await threadResponse.text();
+            conversation.threadError = {
+              status: threadResponse.status,
+              detail: errorText.slice(0, 500)
+            };
           }
-        } catch {
-          // Keep the original Discord message; the website can still report delivery.
+        } catch (error) {
+          conversation.threadError = {
+            status: 0,
+            detail: String(error).slice(0, 300)
+          };
         }
       }
 
@@ -92,7 +102,12 @@ export default {
       await env.NBHC_CHAT.put(conversationKey, JSON.stringify(conversation), {
         expirationTtl: 60 * 60 * 24 * 30
       });
-      return json({ ok: true, conversationId, repliesReady: !!conversation.threadId });
+      return json({
+        ok: true,
+        conversationId,
+        repliesReady: !!conversation.threadId,
+        threadError: conversation.threadError || null
+      });
     }
 
     if (request.method === "GET" && url.pathname === "/api/support/replies") {
