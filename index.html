@@ -367,44 +367,83 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
   const send=document.getElementById('nbhc-support-send');
   const messages=document.getElementById('nbhc-support-messages');
   const status=document.getElementById('nbhc-support-status');
+  const STORAGE_KEY='nbhc_support_conversation_v1';
+  let conversationId=localStorage.getItem(STORAGE_KEY)||'';
+  const seenReplies=new Set();
+  let pollTimer=null;
+
+  function newConversationId(){
+    return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():('nbhc-'+Date.now()+'-'+Math.random().toString(36).slice(2,10));
+  }
   function show(){
     panel.classList.add('open');panel.style.display='flex';toggle.style.display='none';
     if(input)input.focus();
+    startPolling();
   }
   function hide(){
     panel.classList.remove('open');panel.style.display='none';toggle.style.display='flex';
+    stopPolling();
   }
   toggle.addEventListener('click',show);
   close.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
   minimize.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))hide()});
-  function addMessage(author,text,mine){
+
+  function addMessage(author,text,mine,id){
+    if(id&&seenReplies.has(id))return;
+    if(id)seenReplies.add(id);
     const item=document.createElement('div');item.className='nbhc-support-msg'+(mine?' mine':'');
     const who=document.createElement('small');who.textContent=author;
     const body=document.createElement('span');body.textContent=text;
     item.append(who,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
   }
+  async function pollReplies(){
+    if(!conversationId)return;
+    try{
+      const response=await fetch(API+'/api/support/replies?conversationId='+encodeURIComponent(conversationId),{cache:'no-store'});
+      if(!response.ok)return;
+      const data=await response.json();
+      (data.replies||[]).forEach(function(reply){
+        addMessage(reply.author||'NBHC Ledning',reply.content||'',false,reply.id);
+      });
+      if(data.repliesReady)status.textContent='Chatten är kopplad till NBHC-ledningen. Svaren visas här.';
+    }catch(_){}
+  }
+  function startPolling(){
+    if(pollTimer)return;
+    pollReplies();
+    pollTimer=setInterval(pollReplies,4000);
+  }
+  function stopPolling(){
+    if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  }
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     const message=input.value.trim();if(!message)return;
+    if(!conversationId)conversationId=newConversationId();
     send.disabled=true;status.textContent='Skickar till Discord #dc-hjälp...';
     try{
       const response=await fetch(API+'/api/support',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message})
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message,conversationId})
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||'Meddelandet kunde inte skickas.');
-      addMessage('Du',message,true);
+      conversationId=data.conversationId||conversationId;
+      localStorage.setItem(STORAGE_KEY,conversationId);
+      addMessage('Du',message,true,'visitor-'+Date.now());
       input.value='';
-      status.textContent='Meddelandet skickat till Discord #dc-hjälp. Ledningen svarar där.';
+      status.textContent=data.repliesReady
+        ?'Meddelandet skickat. Du får ledningens svar här.'
+        :'Meddelandet skickat till Discord #dc-hjälp. Svarsfunktionen aktiveras när boten kopplats in.';
+      startPolling();
     }catch(error){
       status.textContent=error.message||'Meddelandet kunde inte skickas.';
     }finally{
       send.disabled=false;input.focus();
     }
   });
+  if(conversationId&&panel.classList.contains('open'))startPolling();
   status.textContent='Skriv här – meddelandena skickas direkt till Discord #dc-hjälp.';
 })();
 </script>
