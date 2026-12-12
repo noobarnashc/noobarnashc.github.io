@@ -368,74 +368,67 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
   const messages=document.getElementById('nbhc-support-messages');
   const status=document.getElementById('nbhc-support-status');
   const storageKey='nbhc-support-ticket-v1';
-  let ticket=null, poller=null, seen=0;
+  let ticket=null;
   try{ticket=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){ticket=null}
   function show(){
-    panel.classList.add('open');
-    panel.style.display='flex';
-    toggle.style.display='none';
-    if(input) input.focus();
-    if(ticket) refresh();
-    startPolling();
+    panel.classList.add('open');panel.style.display='flex';toggle.style.display='none';
+    if(input)input.focus();
   }
   function hide(){
-    panel.classList.remove('open');
-    panel.style.display='none';
-    toggle.style.display='flex';
-    stopPolling();
+    panel.classList.remove('open');panel.style.display='none';toggle.style.display='flex';
   }
   toggle.addEventListener('click',show);
-  close.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();hide();});
-  minimize.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();hide();});
-  document.addEventListener('keydown',function(event){if(event.key==='Escape' && panel.classList.contains('open')) hide();});
-  function stopPolling(){if(poller){clearInterval(poller);poller=null}}
-  function startPolling(){if(!poller&&ticket)poller=setInterval(refresh,3500)}
-  function addMessage(author,text,mine,time){
+  close.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
+  minimize.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();hide()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))hide()});
+  function addMessage(author,text,mine){
     const item=document.createElement('div');item.className='nbhc-support-msg'+(mine?' mine':'');
-    const who=document.createElement('small');who.textContent=author||'NBHC Ledning';
-    const body=document.createElement('span');body.textContent=text||'';
+    const who=document.createElement('small');who.textContent=author;
+    const body=document.createElement('span');body.textContent=text;
     item.append(who,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
   }
-  async function request(path,options){
-    const headers=Object.assign({'Content-Type':'application/json'},options&&options.headers||{});
+  async function post(path,message){
+    const headers={'Content-Type':'application/json'};
     if(ticket&&ticket.ticketKey)headers['x-ticket-key']=ticket.ticketKey;
-    const response=await fetch(API+path,Object.assign({},options||{},{headers}));
+    const response=await fetch(API+path,{method:'POST',headers,body:JSON.stringify({message})});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||'Kunde inte nå supporten.');
+    if(!response.ok){
+      const error=new Error(data.error||'Meddelandet kunde inte skickas.');
+      error.status=response.status;throw error;
+    }
     return data;
   }
-  async function refresh(){
-    if(!ticket)return;
-    try{
-      const data=await request('/api/support/'+encodeURIComponent(ticket.ticketId));
-      const list=data.messages||[];
-      if(list.length>seen){
-        list.slice(seen).forEach(m=>addMessage(m.author,m.message,m.author==='Du',m.time));
-        seen=list.length;
-      }
-      status.textContent='Ansluten till NBHC Ledning.';
-    }catch(error){status.textContent='Anslutningen tappades. Försöker igen...';}
+  async function createTicket(message){
+    const data=await post('/api/support',message);
+    if(!data.ticketId||!data.ticketKey)throw new Error('Supportservern skapade inget ärende. Försök igen senare.');
+    ticket={ticketId:data.ticketId,ticketKey:data.ticketKey};
+    try{localStorage.setItem(storageKey,JSON.stringify(ticket))}catch(e){}
   }
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     const message=input.value.trim();if(!message)return;
-    send.disabled=true;
+    send.disabled=true;status.textContent='Skickar till Discord #hjälp...';
     try{
-      if(!ticket){
-        const data=await request('/api/support',{method:'POST',body:JSON.stringify({message})});
-        ticket={ticketId:data.ticketId,ticketKey:data.ticketKey};
-        localStorage.setItem(storageKey,JSON.stringify(ticket));
-        messages.innerHTML='';seen=0;
-        await refresh();startPolling();
+      if(ticket){
+        try{
+          await post('/api/support/'+encodeURIComponent(ticket.ticketId),message);
+        }catch(error){
+          if(error.status!==403&&error.status!==404)throw error;
+          ticket=null;
+          try{localStorage.removeItem(storageKey)}catch(e){}
+          await createTicket(message);
+        }
       }else{
-        await request('/api/support/'+encodeURIComponent(ticket.ticketId),{method:'POST',body:JSON.stringify({message})});
-        await refresh();
+        await createTicket(message);
       }
+      addMessage('Du',message,true);
       input.value='';
-    }catch(error){status.textContent=error.message||'Meddelandet kunde inte skickas.';}
-    finally{send.disabled=false;}
+      status.textContent='Meddelandet skickat till Discord #hjälp. Ledningen svarar där.';
+    }catch(error){
+      status.textContent=error.message||'Meddelandet kunde inte skickas.';
+    }finally{send.disabled=false;input.focus()}
   });
-  if(ticket)status.textContent='Återansluter till ditt supportärende...';
+  status.textContent='Skriv här – meddelandena skickas till Discord #hjälp.';
 })();
 </script>
 
