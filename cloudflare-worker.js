@@ -132,11 +132,31 @@ export default {
       const key = "conv:" + id;
       const conversation = await env.NBHC_CHAT.get(key, "json");
       if (!conversation) return json({ error: "Chatten hittades inte." }, 404);
-      conversation.closed = true;
-      conversation.closedBy = "visitor";
-      conversation.closedAt = new Date().toISOString();
-      await env.NBHC_CHAT.put(key, JSON.stringify(conversation), { expirationTtl: 60 * 60 * 24 * 30 });
-      return json({ ok: true, closed: true });
+      if (!conversation.closed) {
+        conversation.closed = true;
+        conversation.closedBy = "visitor";
+        conversation.closedAt = new Date().toISOString();
+
+        // Post a visible closure notice in the matching Discord thread.
+        if (conversation.threadId && env.DISCORD_BOT_TOKEN) {
+          const notice = await fetch("https://discord.com/api/v10/channels/" + conversation.threadId + "/messages", {
+            method: "POST",
+            headers: {
+              "Authorization": "Bot " + env.DISCORD_BOT_TOKEN,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              content: "🔒 **Besökaren har stängt konversationen från hemsidan.**\nTråden kan nu raderas av ledningen.",
+              allowed_mentions: { parse: [] }
+            })
+          });
+          if (!notice.ok) {
+            conversation.closeNoticeError = "Discord " + notice.status;
+          }
+        }
+        await env.NBHC_CHAT.put(key, JSON.stringify(conversation), { expirationTtl: 60 * 60 * 24 * 30 });
+      }
+      return json({ ok: true, closed: true, closeNoticeSent: !conversation.closeNoticeError });
     }
 
     if (request.method === "GET" && url.pathname === "/api/support/replies") {
