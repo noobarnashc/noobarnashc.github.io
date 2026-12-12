@@ -1,0 +1,10 @@
+name = "nbhc-discord-support"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-12"
+
+[[kv_namespaces]]
+binding = "NBHC_CHAT"
+id = "a75b63b469794bcc978d5235d7bac5ec"
+
+[triggers]
+crons = ["*/1 * * * *"]
