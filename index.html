@@ -650,7 +650,13 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
    finally{if(!closed)chatSend.disabled=false;chatInput.focus();}
  });
  closeButton.addEventListener('click',async function(){
-   if(closed)return;
+   if(closed){
+     if(timer){clearInterval(timer);timer=null;}
+     conversationId='';closed=false;localStorage.removeItem(STORAGE_KEY);seen.clear();
+     chatMessages.innerHTML='';chat.hidden=true;form.hidden=false;form.reset();
+     status.textContent='Fyll i formuläret för att skicka en ny ansökan.';
+     return;
+   }
    closeButton.disabled=true;chatStatus.textContent='Stänger ansökningschatten...';
    try{
      const response=await fetch(API+'/api/support/close',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conversationId})});
@@ -660,7 +666,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
    }catch(error){chatStatus.textContent=error.message||'Kunde inte stänga chatten.';closeButton.disabled=false;}
  });
  if(conversationId){
-   chat.hidden=false;
+   chat.hidden=false;form.hidden=true;
    status.textContent='Du har en pågående ansökningschatt. Fortsätt skriva till ledningen här.';
    startPolling();
  }
@@ -683,7 +689,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
      conversationId=result.conversationId;
      if(!conversationId)throw new Error('Ansökan skickades men chatt-ID saknas. Kontakta ledningen i Discord.');
      localStorage.setItem(STORAGE_KEY,conversationId);
-     form.reset();chat.hidden=false;
+     form.reset();form.hidden=true;chat.hidden=false;
      addMessage('Du','Ansökan skickad. Du kan skriva fler meddelanden här.','application-welcome-'+conversationId);
      status.textContent='Ansökan skickad till NBHC-ledningen.';
      chatStatus.textContent=result.repliesReady?'Ansökan mottagen. Du kan chatta med ledningen här.':'Ansökan skickad. Anslutning till ansökningschatten startar när Discord-tråden är skapad.';
