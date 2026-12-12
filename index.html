@@ -357,7 +357,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
 </div>
 <script>
 (function(){
-  const API='https://nbhc-2b49a6.subhub.tr';
+  const API='https://nbhc-discord-support.noobarnashc.workers.dev';
   const panel=document.getElementById('nbhc-support-panel');
   const toggle=document.getElementById('nbhc-support-toggle');
   const close=document.getElementById('nbhc-support-close');
@@ -367,9 +367,6 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
   const send=document.getElementById('nbhc-support-send');
   const messages=document.getElementById('nbhc-support-messages');
   const status=document.getElementById('nbhc-support-status');
-  const storageKey='nbhc-support-ticket-v1';
-  let ticket=null;
-  try{ticket=JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){ticket=null}
   function show(){
     panel.classList.add('open');panel.style.display='flex';toggle.style.display='none';
     if(input)input.focus();
@@ -387,48 +384,28 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
     const body=document.createElement('span');body.textContent=text;
     item.append(who,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
   }
-  async function post(path,message){
-    const headers={'Content-Type':'application/json'};
-    if(ticket&&ticket.ticketKey)headers['x-ticket-key']=ticket.ticketKey;
-    const response=await fetch(API+path,{method:'POST',headers,body:JSON.stringify({message})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok){
-      const error=new Error(data.error||'Meddelandet kunde inte skickas.');
-      error.status=response.status;throw error;
-    }
-    return data;
-  }
-  async function createTicket(message){
-    const data=await post('/api/support',message);
-    if(!data.ticketId||!data.ticketKey)throw new Error('Supportservern skapade inget ärende. Försök igen senare.');
-    ticket={ticketId:data.ticketId,ticketKey:data.ticketKey};
-    try{localStorage.setItem(storageKey,JSON.stringify(ticket))}catch(e){}
-  }
   form.addEventListener('submit',async function(event){
     event.preventDefault();
     const message=input.value.trim();if(!message)return;
-    send.disabled=true;status.textContent='Skickar till Discord #hjälp...';
+    send.disabled=true;status.textContent='Skickar till Discord #dc-hjälp...';
     try{
-      if(ticket){
-        try{
-          await post('/api/support/'+encodeURIComponent(ticket.ticketId),message);
-        }catch(error){
-          if(error.status!==403&&error.status!==404)throw error;
-          ticket=null;
-          try{localStorage.removeItem(storageKey)}catch(e){}
-          await createTicket(message);
-        }
-      }else{
-        await createTicket(message);
-      }
+      const response=await fetch(API+'/api/support',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'Meddelandet kunde inte skickas.');
       addMessage('Du',message,true);
       input.value='';
-      status.textContent='Meddelandet skickat till Discord #hjälp. Ledningen svarar där.';
+      status.textContent='Meddelandet skickat till Discord #dc-hjälp. Ledningen svarar där.';
     }catch(error){
       status.textContent=error.message||'Meddelandet kunde inte skickas.';
-    }finally{send.disabled=false;input.focus()}
+    }finally{
+      send.disabled=false;input.focus();
+    }
   });
-  status.textContent='Skriv här – meddelandena skickas till Discord #hjälp.';
+  status.textContent='Skriv här – meddelandena skickas direkt till Discord #dc-hjälp.';
 })();
 </script>
 
@@ -574,7 +551,7 @@ fetch('/data/site.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('C
 (function(){
  const form=document.getElementById('nbhc-application-form');
  if(!form)return;
- const API='https://nbhc-2b49a6.subhub.tr';
+ const API='https://nbhc-discord-support.noobarnashc.workers.dev';
  const button=document.getElementById('nbhc-application-submit');
  const status=document.getElementById('nbhc-application-status');
  form.addEventListener('submit',async function(event){
