@@ -153,7 +153,7 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <section id="stream" class="dark-band"><div class="wrap"><div class="section-top"><div><div class="kicker">NBHC · Twitch</div><h2 class="section-title">NBHC streamers.</h2></div><p class="section-copy">Här visas den NBHC-streamer som är live just nu.</p></div><div class="stream-box"><div class="stream-frame" id="twitch-player"></div><div class="stream-info"><div class="kicker">Streamer</div><h3 id="streamer-name">Kollar live-status...</h3><p class="streamer-apply-prompt">Vill du bli en av NBHC:s streamers? <a href="#nbhc-application-section" id="streamer-apply-link">Ansök</a></p><a class="btn" id="streamer-link" href="https://www.twitch.tv/norrpann" target="_blank" rel="noopener">Öppna Twitch ↗</a><button class="stream-switch" id="next-stream" type="button" disabled>Nästa stream →</button></div></div></div></section>
 
 
-<section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">Spelartruppen</div><h2 class="section-title">Spelartruppen.</h2></div><p class="section-copy">Här hittar du spelarna i Noobarnas HC och deras roller i laget.</p></div>
+<section id="team"><div class="wrap"><div class="section-top"><div><div class="kicker">Spelartruppen</div><h2 class="section-title">Main-laget.</h2></div><div class="section-copy"><p>Här ser du spelarna som representerar Noobarnas HC i CS2 och vilken roll de har i laget. Vi söker fler spelare som vill utvecklas tillsammans med oss och bli en del av NBHC.</p><a class="btn" href="#nbhc-application-section" data-application-role="Main-laget">Ansök till main-laget</a></div></div>
 <div class="roster" id="roster-list"></div></div></section>
 <section class="dark-band" id="news"><div class="wrap"><div class="section-top"><div><div class="kicker">Senaste nytt</div><h2 class="section-title">Från NBHC.</h2></div><p class="section-copy">Nyheter och uppdateringar från laget och communityt.</p></div>
 <div class="news-grid" id="news-list"></div></div></section>
@@ -214,22 +214,23 @@ footer{padding:35px 0;border-top:1px solid var(--line);color:var(--muted);font-s
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const applicationSection=document.getElementById('nbhc-application-section');
-function openApplication(selectAmbassador){
+function openApplication(selectRole){
   applicationSection.hidden=false;
-  if(selectAmbassador){
-    const ambassador=applicationSection.querySelector('input[name="roles"][value="Ambassadör"]');
-    if(ambassador)ambassador.checked=true;
+  applicationSection.querySelectorAll('input[name="roles"]').forEach(input=>input.checked=false);
+  if(selectRole){
+    const selected=applicationSection.querySelector('input[name="roles"][value="'+selectRole+'"]');
+    if(selected)selected.checked=true;
   }
   setTimeout(()=>applicationSection.scrollIntoView({behavior:'smooth',block:'start'}),30);
 }
 document.querySelectorAll('a[href="#nbhc-application-section"]').forEach(link=>link.addEventListener('click',function(event){
   event.preventDefault();
-  openApplication(false);
+  openApplication(this.dataset.applicationRole||null);
 }));
 const streamerApplyLink=document.getElementById('streamer-apply-link');
 if(streamerApplyLink)streamerApplyLink.addEventListener('click',function(event){
   event.preventDefault();
-  openApplication(true);
+  openApplication('Ambassadör');
 });
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
